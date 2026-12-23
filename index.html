@@ -10,7 +10,7 @@
 <!-- Es darf nur genau dieses Script und dieses Stylesheet laufen, nichts wird nachgeladen.
      Wer Script oder CSS ändert, muss die beiden sha256-Werte erneuern (die Browserkonsole nennt den neuen Wert).
      Texte im HTML lassen sich ohne Weiteres ändern. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NyY38A14GxUH7E964eu8/YMshYL6bW2vTaGBkAhs1uA='; style-src 'sha256-zhv7d/OHYoQJBo6CsHwIDOdfgjLjmur94zcixQZBjUE='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kA1VmQJJDK/chPCU8jUJbaXb1p9HaOisZligLpa98YU='; style-src 'sha256-zhv7d/OHYoQJBo6CsHwIDOdfgjLjmur94zcixQZBjUE='; base-uri 'none'; form-action 'none'">
 <title>E Chrëschtgrouss fir dech</title>
 <style>
 :root{
@@ -975,7 +975,7 @@ function insFinale() {                   // Endzustand ohne Animation herstellen
 function standbild() { insFinale(); zeit += .5; pt = .4; ruhe(); Object.assign(cam, kameraZiel()); zeichne(); }
 
 /* =====================================================================
-   12  OBERFLÄCHE UND NAME (nur aus ?von=…)
+   12  OBERFLÄCHE UND NAME (nur aus ?vum=…)
    ===================================================================== */
 function saeubere(s) {                   // Eingabe ist nicht vertrauenswürdig: nur sichtbarer Text, max. 30 Zeichen
   const t = Array.from(String(s || '').slice(0, 400)).filter(z => !/^[\ud800-\udfff]$/.test(z)).join('').normalize('NFC')
@@ -985,7 +985,7 @@ function saeubere(s) {                   // Eingabe ist nicht vertrauenswürdig:
   let r = ''; for (const z of t) { if ((r + z).length > 30) break; r += z; }
   r = r.replace(/[\s\u200c\u200d]+$/, ''); return /[\p{L}\p{N}\p{S}]/u.test(r) ? r : '';
 }
-const VON = saeubere(new URLSearchParams(location.search).get('von'));
+const URLWERTE = new URLSearchParams(location.search), VON = saeubere(URLWERTE.get('vum') || URLWERTE.get('von'));   // ?vum=Name, ältere Links mit ?von= gehen weiter
 const TITEL = 'Eng kleng Iwwerraschung ' + (VON ? 'vum ' + VON : 'vun engem Léifsten');
 $('titel').textContent = TITEL;
 $('unterschrift').textContent = VON; $('unterschrift').hidden = !VON;
