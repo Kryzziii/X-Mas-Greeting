@@ -3,24 +3,27 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#0b1230">
+<meta name="theme-color" content="#0b1433">
+<meta name="color-scheme" content="dark">
 <meta name="description" content="Eng animéiert Chrëschtkaart mam Rauhnacht-Rudi.">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <!-- Es darf nur genau dieses Script und dieses Stylesheet laufen, nichts wird nachgeladen.
      Wer Script oder CSS ändert, muss die beiden sha256-Werte erneuern (die Browserkonsole nennt den neuen Wert).
      Texte im HTML lassen sich ohne Weiteres ändern. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5aZuHC2dD6wSOyIaFL3UjqmEweKp3rWiCPj/RHr/v00='; style-src 'sha256-zhv7d/OHYoQJBo6CsHwIDOdfgjLjmur94zcixQZBjUE='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5aZuHC2dD6wSOyIaFL3UjqmEweKp3rWiCPj/RHr/v00='; style-src 'sha256-xFdmutoeyr9VgQYmlQGkPfgwZi1D7038hRGENmBvptE='; base-uri 'none'; form-action 'none'">
 <title>E Chrëschtgrouss fir dech</title>
 <style>
 :root{
+  color-scheme:dark;
   --tusche:#0a0f24; --nacht:#0b1230; --mond:#c4d9f7; --papier:#f8efda; --papier2:#ecdcb8;
   --bordeaux:#7c1a30; --tanne:#17503b; --kupfer:#a8562a; --gold:#ffcf70;
   --serif:Georgia,"Iowan Old Style","Noto Serif","Times New Roman",serif;
   --ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
 }
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:linear-gradient(#080d26,#21396d 75%,#6885b8) fixed;color:var(--papier);font-family:var(--ui);overflow:hidden}
+/* Volle Farbe statt Verlauf: Safari auf dem iPhone färbt damit die Balken oben und unten */
+html,body{margin:0;height:100%;background-color:#0b1433;color:var(--papier);font-family:var(--ui);overflow:hidden}
 canvas#buehne{position:fixed;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .6s}
 canvas#buehne.da{opacity:1}
 [hidden]{display:none!important}
@@ -49,23 +52,25 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 .leiste svg{width:22px;height:22px}
 
 /* Karte */
-#rolle{position:fixed;inset:0;z-index:3;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:47vh 16px calc(env(safe-area-inset-bottom) + 26px)}
-#karte{position:relative;max-width:440px;margin:0 auto;color:#231a1d;background:var(--papier);
+/* Karte sitzt fest am unteren Rand; gescrollt wird nur im Notfall, z. B. bei stark vergrößerter Schrift */
+#rolle{position:fixed;inset:0;z-index:3;display:flex;overflow-y:auto;overscroll-behavior:none;padding:56px 14px calc(env(safe-area-inset-bottom) + 18px)}
+#karte{position:relative;width:100%;max-width:400px;margin:auto auto 0;color:#231a1d;background:var(--papier);
   background-image:radial-gradient(circle at center,rgba(168,86,42,.2) 1.1px,transparent 1.5px);background-size:9px 9px;
-  border:4px solid var(--tusche);border-radius:5px 9px 6px 11px;padding:9px;box-shadow:7px 8px 0 var(--tusche);animation:hoch .75s cubic-bezier(.2,.9,.25,1.06) both}
+  border:4px solid var(--tusche);border-radius:5px 9px 6px 11px;padding:7px;box-shadow:5px 6px 0 var(--tusche);animation:hoch .75s cubic-bezier(.2,.9,.25,1.06) both}
 @keyframes hoch{from{transform:translateY(70vh) rotate(3deg)}to{transform:none}}
-.innen{background:var(--papier);border:2px solid var(--tusche);padding:20px 20px 22px}
-#karte h2{margin:0 0 10px;font:italic 700 clamp(1.8rem,8.4vw,2.35rem)/1.05 var(--serif);color:var(--bordeaux);outline:none;letter-spacing:-.01em}
-#karte p{margin:0 0 12px;font:400 1.08rem/1.5 var(--serif)}
-#karte .unterschrift{margin:16px 0 0;font:italic 700 1.34rem/1.25 var(--serif);color:var(--tanne);overflow-wrap:anywhere}
-.weiter{border-top:2px dashed #7d6a55;margin-top:20px;padding-top:18px}
-.knopf{display:flex;width:100%;min-height:50px;align-items:center;justify-content:center;text-align:center;
+.innen{background:var(--papier);border:2px solid var(--tusche);padding:clamp(10px,1.9vh,16px) 16px clamp(12px,2vh,16px)}
+#karte h2{margin:0 0 6px;font:italic 700 clamp(1.5rem,7vw,1.9rem)/1.05 var(--serif);color:var(--bordeaux);outline:none;letter-spacing:-.01em}
+#karte p{margin:0 0 6px;font:400 1rem/1.38 var(--serif)}
+#karte .unterschrift{margin:8px 0 0;font:italic 700 1.2rem/1.2 var(--serif);color:var(--tanne);overflow-wrap:anywhere}
+.weiter{margin-top:12px}
+.knopf{display:flex;width:100%;min-height:44px;align-items:center;justify-content:center;text-align:center;
   border:2.5px solid var(--tusche);border-radius:7px;font-weight:700;padding:8px 14px;background:#fffdf6;color:#231a1d;box-shadow:3px 3px 0 var(--tusche)}
 .knopf:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--tusche)}
 #karte :focus-visible{outline-color:#1c4fa0}
 .ohnejs{position:relative;padding:40vh 24px;text-align:center}
 @media (min-aspect-ratio:1/1){
-  #rolle{left:auto;right:0;width:min(520px,52%);padding-top:max(70px,9vh)}
+  #rolle{left:auto;right:0;width:min(460px,50%);padding:60px 24px 20px 10px}
+  #karte{margin:auto}
 }
 @media (prefers-reduced-motion:reduce){
   #anzuenden .schein,#karte{animation:none}
