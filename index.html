@@ -1,17 +1,17 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="lb">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#0b1230">
-<meta name="description" content="Eine animierte Weihnachtsgrußkarte mit Rauhnacht-Rudi.">
+<meta name="description" content="Eng animéiert Chrëschtkaart mam Rauhnacht-Rudi.">
 <meta name="referrer" content="no-referrer">
 <meta name="robots" content="noindex">
 <!-- Es darf nur genau dieses Script und dieses Stylesheet laufen, nichts wird nachgeladen.
      Wer Script oder CSS ändert, muss die beiden sha256-Werte erneuern (die Browserkonsole nennt den neuen Wert).
      Texte im HTML lassen sich ohne Weiteres ändern. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-MqSOsRVKtUz0LJcCuTWoJsNnMEORNqO4+8l5U3/jXBg='; style-src 'sha256-zhv7d/OHYoQJBo6CsHwIDOdfgjLjmur94zcixQZBjUE='; base-uri 'none'; form-action 'none'">
-<title>Ein Weihnachtsgruß für dich</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-NyY38A14GxUH7E964eu8/YMshYL6bW2vTaGBkAhs1uA='; style-src 'sha256-zhv7d/OHYoQJBo6CsHwIDOdfgjLjmur94zcixQZBjUE='; base-uri 'none'; form-action 'none'">
+<title>E Chrëschtgrouss fir dech</title>
 <style>
 :root{
   --tusche:#0a0f24; --nacht:#0b1230; --mond:#c4d9f7; --papier:#f8efda; --papier2:#ecdcb8;
@@ -74,11 +74,11 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
 </style>
 </head>
 <body>
-<canvas id="buehne" role="img" aria-label="Verschneite Bergnacht mit einem riesigen Tannenbaum. Rauhnacht-Rudi, ein übermütiger Zirkus-Weihnachtsmann im Flickenmantel, schwingt sich an einer Lichterkette nach oben und schmückt ihn."></canvas>
+<canvas id="buehne" role="img" aria-label="Verschneite Nuecht an de Bierger mat engem risege Chrëschtbam. De Rauhnacht-Rudi, en akrobatesche Pappa Chrëschtdag, klëmmt mat enger Liichterketten erop an dekoréiert en."></canvas>
 
 <div class="leiste">
-  <button id="ueberspringen" type="button" hidden>Überspringen</button>
-  <button id="ton" type="button" aria-pressed="false" aria-label="Ton stummschalten" hidden>
+  <button id="ueberspringen" type="button" hidden>Iwwersprangen</button>
+  <button id="ton" type="button" aria-pressed="false" aria-label="Toun ausschalten" hidden>
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
       <path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z" fill="currentColor"/><path id="wellen" d="M15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path id="stumm" d="M16 9.500l5 5M21 9.500l-5 5" hidden/>
     </svg>
@@ -100,25 +100,25 @@ button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:
         <path d="M18 42l8-13h28l8 13z" fill="#a8562a" stroke="#0a0f24" stroke-width="4" stroke-linejoin="round"/><path d="M27 33l-5 7h15l2-7z" fill="#e39a62"/>
         <path d="M15 88h50l3 12H12z" fill="#a8562a" stroke="#0a0f24" stroke-width="4" stroke-linejoin="round"/><path d="M19 91h22l-1 6H16z" fill="#e39a62"/>
       </svg>
-      <span id="starttext">Tippen zum Anzünden</span>
+      <span id="starttext">Tipp fir d'Geliits unzemaachen</span>
     </button>
   </section>
 
   <div id="rolle" hidden>
     <article id="karte" aria-labelledby="gruss">
       <div class="innen">
-        <h2 id="gruss" lang="lb" tabindex="-1">Schéi Feierdeeg!</h2>
-        <p lang="lb">Ech wënschen dir an denger Famill roueg Feierdeeg an e gudde Rutsch an d’neit Joer.</p>
-        <p lang="lb">Vill Gesondheet an alles Guddes fir 2027!</p>
+        <h2 id="gruss" tabindex="-1">Schéi Feierdeeg!</h2>
+        <p>Ech wënschen dir an denger Famill roueg Feierdeeg an e gudde Rutsch an d’neit Joer.</p>
+        <p>Vill Gesondheet an alles Guddes fir 2027!</p>
         <p class="unterschrift" id="unterschrift"></p>
         <div class="weiter">
-          <button class="knopf" id="nochmal" type="button">Nochmal ansehen</button>
+          <button class="knopf" id="nochmal" type="button">Nach eng Kéier kucken</button>
         </div>
       </div>
     </article>
   </div>
 </main>
-<noscript><p class="ohnejs">Frohe Weihnachten! Für die Animation muss JavaScript eingeschaltet sein.</p></noscript>
+<noscript><p class="ohnejs">Schéi Feierdeeg! Fir d’Animatioun muss JavaScript ageschalt sinn.</p></noscript>
 
 <script>
 (() => {
@@ -985,10 +985,11 @@ function saeubere(s) {                   // Eingabe ist nicht vertrauenswürdig:
   let r = ''; for (const z of t) { if ((r + z).length > 30) break; r += z; }
   r = r.replace(/[\s\u200c\u200d]+$/, ''); return /[\p{L}\p{N}\p{S}]/u.test(r) ? r : '';
 }
-const NAME = saeubere(new URLSearchParams(location.search).get('von')) || 'Jemand';
-$('titel').textContent = NAME + ' hat etwas für dich vorbereitet';
-$('unterschrift').textContent = NAME;
-document.title = NAME + ' hat etwas für dich vorbereitet';
+const VON = saeubere(new URLSearchParams(location.search).get('von'));
+const TITEL = 'Eng kleng Iwwerraschung ' + (VON ? 'vum ' + VON : 'vun engem Léifsten');
+$('titel').textContent = TITEL;
+$('unterschrift').textContent = VON; $('unterschrift').hidden = !VON;
+document.title = TITEL;
 
 function starte() {
   if (phase >= 0 || ruhig && !erzwungen) return; tonStart(); $('start').classList.add('weg'); setTimeout(() => { $('start').hidden = true; }, ruhig ? 0 : 520);
@@ -1015,7 +1016,7 @@ addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(async () =>
 
 (async () => {
   zuruecksetzen();
-  if (ruhig) { $('start').hidden = true; sofort = true; $('nochmal').textContent = 'Animation trotzdem abspielen'; await baue(); standbild(); sofort = false; }
+  if (ruhig) { $('start').hidden = true; sofort = true; $('nochmal').textContent = 'Animatioun trotzdeem ofspillen'; await baue(); standbild(); sofort = false; }
   else { await baue(); Object.assign(cam, ganzCam()); requestAnimationFrame(t => { letzte = t; bild(t); }); }
 })();
 })();
