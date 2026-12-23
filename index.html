@@ -1,0 +1,1022 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b1230">
+<meta name="description" content="Eine animierte Weihnachtsgrußkarte mit Gipfel-Klaus.">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<!-- Es darf nur genau dieses Script und dieses Stylesheet laufen, nichts wird nachgeladen.
+     Wer Script oder CSS ändert, muss die beiden sha256-Werte erneuern (die Browserkonsole nennt den neuen Wert).
+     Texte im HTML lassen sich ohne Weiteres ändern. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-G2gcLQjszb9sQOEe2sW4B6/UbM9gBlLt8KsTV/UfOIc='; style-src 'sha256-fTEteg5cZ87fzYOY0qWIqkrMPQmbylRepG97GS+pX2A='; base-uri 'none'; form-action 'none'">
+<title>Ein Weihnachtsgruß für dich</title>
+<style>
+:root{
+  --tusche:#0a0f24; --nacht:#0b1230; --mond:#c4d9f7; --papier:#f8efda; --papier2:#ecdcb8;
+  --bordeaux:#7c1a30; --tanne:#17503b; --kupfer:#a8562a; --gold:#ffcf70;
+  --serif:Georgia,"Iowan Old Style","Noto Serif","Times New Roman",serif;
+  --ui:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:linear-gradient(#080d26,#21396d 75%,#6885b8) fixed;color:var(--papier);font-family:var(--ui);overflow:hidden}
+canvas#buehne{position:fixed;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .6s}
+canvas#buehne.da{opacity:1}
+[hidden]{display:none!important}
+button,input,a{font:inherit}
+button,a.knopf{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}
+:focus-visible{outline:3px solid var(--gold);outline-offset:3px}
+
+/* Startbild */
+#start{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:space-between;
+  padding:calc(env(safe-area-inset-top) + 5.5vh) 22px calc(env(safe-area-inset-bottom) + 2.5vh);text-align:center;cursor:pointer;
+  transition:opacity .5s}
+#start.weg{opacity:0;pointer-events:none}
+#start h1{margin:0;max-width:17em;font:italic 700 clamp(1.45rem,6.6vw,2.2rem)/1.16 var(--serif);color:#fff8e6;
+  text-wrap:balance;overflow-wrap:anywhere;text-shadow:0 2px 0 var(--tusche),0 0 14px var(--tusche),0 0 28px var(--tusche)}
+#anzuenden{background:none;border:0;color:#fff8e6;padding:6px 18px 8px;border-radius:18px;font-weight:700;font-size:1.06rem;
+  display:flex;flex-direction:column;align-items:center;gap:4px;text-shadow:0 1px 0 var(--tusche),0 0 10px var(--tusche),0 0 18px var(--tusche)}
+#anzuenden svg{width:auto;height:min(102px,12.5vh);overflow:visible}
+#anzuenden .schein{transform-origin:40px 62px;animation:puls 1.9s ease-in-out infinite}
+@keyframes puls{0%,100%{transform:scale(.8);opacity:.45}50%{transform:scale(1.18);opacity:1}}
+
+/* Bedienknöpfe */
+.leiste{position:fixed;z-index:5;top:calc(env(safe-area-inset-top) + 10px);left:12px;right:12px;display:flex;justify-content:space-between;pointer-events:none}
+.leiste button{pointer-events:auto;min-height:44px;min-width:44px;border:2px solid var(--papier);border-radius:22px;background:rgba(10,15,36,.82);color:var(--papier);
+  padding:0 15px;font-weight:600;font-size:.92rem;display:flex;align-items:center;justify-content:center}
+.leiste #ton{padding:0;margin-left:auto}
+.leiste svg{width:22px;height:22px}
+
+/* Karte */
+#rolle{position:fixed;inset:0;z-index:3;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:47vh 16px calc(env(safe-area-inset-bottom) + 26px)}
+#karte{position:relative;max-width:440px;margin:0 auto;color:#231a1d;background:var(--papier);
+  background-image:radial-gradient(circle at center,rgba(168,86,42,.2) 1.1px,transparent 1.5px);background-size:9px 9px;
+  border:4px solid var(--tusche);border-radius:5px 9px 6px 11px;padding:9px;box-shadow:7px 8px 0 var(--tusche);animation:hoch .75s cubic-bezier(.2,.9,.25,1.06) both}
+@keyframes hoch{from{transform:translateY(70vh) rotate(3deg)}to{transform:none}}
+.innen{background:var(--papier);border:2px solid var(--tusche);padding:20px 20px 22px}
+#karte h2{margin:0 0 10px;font:italic 700 clamp(1.8rem,8.4vw,2.35rem)/1.05 var(--serif);color:var(--bordeaux);outline:none;letter-spacing:-.01em}
+#karte p{margin:0 0 12px;font:400 1.08rem/1.5 var(--serif)}
+#karte .unterschrift{margin:16px 0 0;font:italic 700 1.34rem/1.25 var(--serif);color:var(--tanne);overflow-wrap:anywhere}
+.weiter{border-top:2px dashed #7d6a55;margin-top:20px;padding-top:18px}
+.weiter label{display:block;font-weight:700;margin-bottom:6px}
+.weiter input{width:100%;min-height:48px;border:2.5px solid var(--tusche);border-radius:6px;background:#fffdf6;color:#231a1d;padding:8px 12px;font-size:1.05rem}
+.knopf{display:flex;width:100%;min-height:50px;margin-top:10px;align-items:center;justify-content:center;text-align:center;text-decoration:none;
+  border:2.5px solid var(--tusche);border-radius:7px;font-weight:700;padding:8px 14px;background:#fffdf6;color:#231a1d;box-shadow:3px 3px 0 var(--tusche)}
+.knopf:active{transform:translate(2px,2px);box-shadow:1px 1px 0 var(--tusche)}
+.knopf.haupt{background:var(--bordeaux);color:#fff8e6}
+.knopf.gruen{background:var(--tanne);color:#fff8e6}
+#karte :focus-visible{outline-color:#1c4fa0}
+#karte #fehler{margin:6px 0 0;font:600 .95rem/1.4 var(--ui);color:#8c1024}
+#karte #meldung{margin:10px 0 0;min-height:1.4em;font:600 .95rem/1.4 var(--ui);color:var(--tanne)}
+#teilen{margin-top:16px}
+#link{font-size:.9rem!important}
+.ohnejs{position:relative;padding:40vh 24px;text-align:center}
+@media (min-aspect-ratio:1/1){
+  #rolle{left:auto;right:0;width:min(520px,52%);padding-top:max(70px,9vh)}
+}
+@media (prefers-reduced-motion:reduce){
+  #anzuenden .schein,#karte{animation:none}
+  #start{transition:none}
+}
+</style>
+</head>
+<body>
+<canvas id="buehne" role="img" aria-label="Verschneite Bergnacht mit einem riesigen Tannenbaum. Gipfel-Klaus, ein sportlicher Weihnachtsmann in Kletterausrüstung, schmückt ihn."></canvas>
+
+<div class="leiste">
+  <button id="ueberspringen" type="button" hidden>Überspringen</button>
+  <button id="ton" type="button" aria-pressed="false" aria-label="Ton stummschalten" hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M4 9.5v5h3.5L12 18.5v-13L7.500 9.500z" fill="currentColor"/><path id="wellen" d="M15.500 9a4.500 4.500 0 0 1 0 6M18 6.500a8 8 0 0 1 0 11"/><path id="stumm" d="M16 9.500l5 5M21 9.500l-5 5" hidden/>
+    </svg>
+  </button>
+</div>
+
+<main>
+  <section id="start" aria-labelledby="titel">
+    <h1 id="titel"></h1>
+    <button id="anzuenden" type="button">
+      <svg viewBox="0 0 80 110" aria-hidden="true">
+        <defs><radialGradient id="lg"><stop offset="0" stop-color="#ffe7a0" stop-opacity=".95"/><stop offset=".35" stop-color="#ffb347" stop-opacity=".5"/><stop offset="1" stop-color="#ff9a3c" stop-opacity="0"/></radialGradient></defs>
+        <circle class="schein" cx="40" cy="62" r="62" fill="url(#lg)"/>
+        <path d="M22 27C20 4 60 4 58 27" fill="none" stroke="#0a0f24" stroke-width="7"/><path d="M22 27C20 4 60 4 58 27" fill="none" stroke="#c77b43" stroke-width="3"/>
+        <path d="M25 42h30l5 46H20z" fill="#ffcb63" stroke="#0a0f24" stroke-width="4"/>
+        <path d="M46 42h9l5 46H49z" fill="#e88a35"/>
+        <path d="M40 52c10 12 9 17 8 22-1 6-15 6-16 0-1-6 6-9 8-22z" fill="#fff6d0" stroke="#a8562a" stroke-width="2"/>
+        <path d="M33 42l-2 46M48 42l2 46" stroke="#0a0f24" stroke-width="3"/>
+        <path d="M18 42l8-13h28l8 13z" fill="#a8562a" stroke="#0a0f24" stroke-width="4" stroke-linejoin="round"/><path d="M27 33l-5 7h15l2-7z" fill="#e39a62"/>
+        <path d="M15 88h50l3 12H12z" fill="#a8562a" stroke="#0a0f24" stroke-width="4" stroke-linejoin="round"/><path d="M19 91h22l-1 6H16z" fill="#e39a62"/>
+      </svg>
+      <span id="starttext">Tippen zum Anzünden</span>
+    </button>
+  </section>
+
+  <div id="rolle" hidden>
+    <article id="karte" aria-labelledby="gruss">
+      <div class="innen">
+        <h2 id="gruss" tabindex="-1">Frohe Weihnachten!</h2>
+        <p>Der Baum steht, der Stern sitzt, und Klaus ist nur einmal abgerutscht. Jetzt darf es ruhig werden.</p>
+        <p>Ich wünsche dir warme Tage, gutes Essen und Menschen um dich, bei denen du einfach du sein kannst. Schön, dass es dich gibt.</p>
+        <p class="unterschrift" id="unterschrift"></p>
+        <div class="weiter">
+          <form id="formular" novalidate>
+            <label for="name">Dein Name</label>
+            <input id="name" type="text" maxlength="30" autocomplete="given-name" autocapitalize="words" enterkeyhint="done" placeholder="z. B. Mira" aria-describedby="fehler">
+            <p id="fehler" role="alert" hidden>Bitte gib zuerst deinen Namen ein.</p>
+            <button class="knopf haupt" type="submit">Meinen Gruß erstellen</button>
+          </form>
+          <div id="teilen" hidden>
+            <label for="link">Dein persönlicher Link</label>
+            <input id="link" type="text" readonly>
+            <button class="knopf gruen" id="senden" type="button">Teilen</button>
+            <a class="knopf gruen" id="whatsapp" target="_blank" rel="noopener noreferrer">Per WhatsApp senden</a>
+            <button class="knopf" id="kopieren" type="button">Link kopieren</button>
+          </div>
+          <p id="meldung" role="status"></p>
+          <button class="knopf" id="nochmal" type="button">Nochmal ansehen</button>
+        </div>
+      </div>
+    </article>
+  </div>
+</main>
+<noscript><p class="ohnejs">Frohe Weihnachten! Für die Animation muss JavaScript eingeschaltet sein.</p></noscript>
+
+<script>
+(() => {
+'use strict';
+/* =====================================================================
+   1  GRUNDLAGEN
+   Welt: 1 Einheit = 1/800 der Bildschirmhöhe bei Zoom 1.
+   Boden liegt bei y = 0, nach oben wird y negativ.
+   ===================================================================== */
+const $ = id => document.getElementById(id);
+const PI = Math.PI, TAU = PI * 2;
+const { sin, cos, abs, min, max, floor, ceil, sqrt, atan2, hypot, exp } = Math;
+const clamp = (v, a = 0, b = 1) => v < a ? a : v > b ? b : v;
+const lerp = (a, b, t) => a + (b - a) * t;
+const glatt = (a, b, v) => { v = clamp((v - a) / (b - a)); return v * v * (3 - 2 * v); };
+const EASE = {
+  linear: t => t,
+  inOut: t => t < .5 ? 4 * t * t * t : 1 - (2 - 2 * t) ** 3 / 2,
+  sanft: t => t * t * (3 - 2 * t),
+  out: t => 1 - (1 - t) ** 3,
+  in: t => t * t * t,
+  klettern: t => { const r = .1; /* kurz beschleunigen, gleichmäßig, kurz bremsen */
+    const v = 1 / (1 - r); return t < r ? v * t * t / (2 * r) : t > 1 - r ? 1 - v * (1 - t) ** 2 / (2 * r) : v * (t - r / 2); }
+};
+function zufall(seed) { let a = seed | 0; return () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const ruhig = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+const VH = 800, GIPFEL = 2300, TUSCHE = '#0a0f24';
+const LICHT = [-.74, -.67];             // Richtung zum Mond (oben links)
+const halbeBreite = h => h < 150 ? 0 : 26 + 470 * (1 - h / (GIPFEL + 30)) ** .92;
+
+function leinwand(w, h) { const c = document.createElement('canvas'); c.width = max(1, ceil(w)); c.height = max(1, ceil(h)); return c; }
+function mische(a, b, t) {
+  const p = s => [1, 3, 5].map(i => parseInt(s.slice(i, i + 2), 16)), x = p(a), y = p(b);
+  return '#' + x.map((v, i) => Math.round(lerp(v, y[i], t)).toString(16).padStart(2, '0')).join('');
+}
+
+/* =====================================================================
+   2  TUSCHE-WERKZEUGE: Zellschattierung, Raster, Schraffur, Fell
+   ===================================================================== */
+// Füllt den Teil von P, den eine verschobene Kopie von P nicht bedeckt (Sichel).
+function sichel(c, P, dx, dy, farbe) {
+  const Q = new Path2D(); Q.rect(-2000, -2000, 4000, 4000); Q.addPath(P, new DOMMatrix([1, 0, 0, 1, dx, dy]));
+  c.save(); c.clip(P); c.fillStyle = farbe; c.fill(Q, 'evenodd'); c.restore();
+}
+// Rasterpunkte (45 Grad), Radius je Punkt über Funktion r(x, y)
+function raster(c, x0, y0, x1, y1, s, r, farbe) {
+  c.beginPath();
+  for (let j = 0, y = y0; y < y1; y += s * .5, j++) for (let x = x0 + (j & 1 ? s * .5 : 0); x < x1; x += s) {
+    const q = r(x, y); if (q > .08) { c.moveTo(x + q, y); c.arc(x, y, q, 0, TAU); }
+  }
+  c.fillStyle = farbe; c.fill();
+}
+function rasterSichel(c, P, dx, dy, farbe, box, s, q) {
+  const Q = new Path2D(); Q.rect(-2000, -2000, 4000, 4000); Q.addPath(P, new DOMMatrix([1, 0, 0, 1, dx, dy]));
+  c.save(); c.clip(P); c.clip(Q, 'evenodd'); raster(c, box[0], box[1], box[2], box[3], s, () => q, farbe); c.restore();
+}
+// Anschwellender Tuschestrich (quadratische Kurve, Mitte am dicksten)
+function strich(c, x0, y0, cx, cy, x1, y1, w, farbe = TUSCHE) {
+  const n = 9, L = [], R = [];
+  for (let i = 0; i <= n; i++) {
+    const t = i / n, u = 1 - t, x = u * u * x0 + 2 * u * t * cx + t * t * x1, y = u * u * y0 + 2 * u * t * cy + t * t * y1;
+    let dx = 2 * u * (cx - x0) + 2 * t * (x1 - cx), dy = 2 * u * (cy - y0) + 2 * t * (y1 - cy); const l = hypot(dx, dy) || 1;
+    const b = w * .5 * sin(PI * (.06 + .88 * t)); L.push([x - dy / l * b, y + dx / l * b]); R.unshift([x + dy / l * b, y - dx / l * b]);
+  }
+  c.beginPath(); for (const p of L.concat(R)) c.lineTo(p[0], p[1]); c.fillStyle = farbe; c.fill();
+}
+// Wolliger Umriss aus einem Polygon (im Uhrzeigersinn)
+function wolle(pts, s, amp = .5) {
+  const P = new Path2D(); P.moveTo(pts[0][0], pts[0][1]);
+  pts.forEach((a, i) => {
+    const b = pts[(i + 1) % pts.length], l = hypot(b[0] - a[0], b[1] - a[1]), n = max(1, Math.round(l / s));
+    const nx = (b[1] - a[1]) / l, ny = -(b[0] - a[0]) / l;
+    for (let k = 1; k <= n; k++) {
+      const m = (k - .5) / n, e = k / n, h = l / n * amp * (k % 2 ? 1.15 : .85) * 2;
+      P.quadraticCurveTo(lerp(a[0], b[0], m) + nx * h, lerp(a[1], b[1], m) + ny * h, lerp(a[0], b[0], e), lerp(a[1], b[1], e));
+    }
+  });
+  P.closePath(); return P;
+}
+// Volle Zellschattierung: 4 Tonstufen, Raster im Übergang, kaltes und warmes Kantenlicht
+function zelle(c, P, f, w, L, box, o = {}) {
+  c.fillStyle = f.b; c.fill(P);
+  const s = o.raster || 2.6;
+  rasterSichel(c, P, L[0] * w * .62, L[1] * w * .62, f.s1, box, s, s * .27);
+  sichel(c, P, L[0] * w * .42, L[1] * w * .42, f.s1);
+  rasterSichel(c, P, L[0] * w * .3, L[1] * w * .3, f.s2, box, s, s * .3);
+  sichel(c, P, L[0] * w * .17, L[1] * w * .17, f.s2);
+  sichel(c, P, -L[0] * w * .2, -L[1] * w * .2, f.hi);
+  if (!o.matt) {
+    sichel(c, P, L[0] * 1.3, L[1] * 1.3, 'rgba(255,164,84,.85)');
+    sichel(c, P, -L[0] * 2.1, -L[1] * 2.1, '#b9d6ff');
+  }
+}
+
+/* =====================================================================
+   3  FIGUR „GIPFEL-KLAUS“ – Einzelteile, Ursprung jeweils im Gelenk,
+      Knochen zeigt nach +y, Blickrichtung nach +x
+   ===================================================================== */
+const F = {
+  mantel: { b: '#1f6148', s1: '#154537', s2: '#0b2a2b', hi: '#37855f' },
+  fell:   { b: '#f2e4c8', s1: '#cbb698', s2: '#8d8390', hi: '#fffaf0' },
+  bart:   { b: '#eceef2', s1: '#b9c3d6', s2: '#7f8cab', hi: '#ffffff' },
+  rot:    { b: '#8c2039', s1: '#631530', s2: '#3b0f28', hi: '#b53d50' },
+  hose:   { b: '#454c6b', s1: '#2e3452', s2: '#1a1f3a', hi: '#5f698f' },
+  leder:  { b: '#91603a', s1: '#67402a', s2: '#41261f', hi: '#bb8351' },
+  haut:   { b: '#cf9069', s1: '#a9654a', s2: '#75403a', hi: '#edb890' },
+  stahl:  { b: '#93a5bf', s1: '#62738f', s2: '#39466a', hi: '#dfeaf9' },
+  kupfer: { b: '#c97a40', s1: '#944f2a', s2: '#5c2d20', hi: '#f4b27a' },
+  gold:   { b: '#f3b93d', s1: '#c67f25', s2: '#834a1c', hi: '#ffe99a' },
+  eis:    { b: '#5b8fc0', s1: '#3a6496', s2: '#233f6c', hi: '#b7dcf7' },
+  stroh:  { b: '#e8c474', s1: '#b98c45', s2: '#7a5630', hi: '#fff0b8' }
+};
+const FERN = {}; for (const k in F) { FERN[k] = {}; for (const j in F[k]) FERN[k][j] = mische(F[k][j], '#0b1433', .36); }
+
+function rohr(w0, w1, l, vorn = 0, hinten = 0) {       // Gliedmaße mit Muskel-/Stoffbauch
+  const P = new Path2D(), a = w0 / 2, b = w1 / 2;
+  P.arc(0, 0, a, PI, 0);
+  P.bezierCurveTo(a + vorn, l * .3, b + vorn * .6, l * .65, b, l);
+  P.arc(0, l, b, 0, PI);
+  P.bezierCurveTo(-b - hinten * .6, l * .65, -a - hinten, l * .3, -a, 0);
+  P.closePath(); return P;
+}
+function pfad(d) { return new Path2D(d); }
+function kreis(x, y, r, ry = r, rot = 0) { const P = new Path2D(); P.ellipse(x, y, r, ry, rot, 0, TAU); return P; }
+
+// Stück: P Pfad, f Farbname, w Schattenbreite, ns ohne Innenkontur, d Detailzeichner
+const TEILE = {
+  oberarm: { box: [-17, -17, 17, 58], st: () => [
+    { P: rohr(23, 18.5, 41, 1.5, 2), f: 'mantel', w: 21, ns: 1, d: c => {
+      strich(c, -9, 30, -2, 35, 8, 32, 1.7); strich(c, -10, 36, -3, 41, 5, 39, 1.4); strich(c, 9, 9, 4, 15, 5, 25, 1.4);
+      for (let i = 0; i < 5; i++) strich(c, 9 - i * .5, 12 + i * 3.2, 6, 14 + i * 3.2, 3.5, 17 + i * 3.2, .8); } }] },
+  unterarm: { box: [-17, -14, 17, 54], st: () => [
+    { P: rohr(18.5, 15.5, 36, 1, 2.5), f: 'mantel', w: 18, ns: 1, d: c => {
+      strich(c, -9, 4, -3, 9, 7, 5, 1.6); strich(c, -9, 10, -4, 14, 3, 12, 1.2);
+      for (let i = 0; i < 5; i++) strich(c, 8.500, 12 + i * 3, 5, 14 + i * 3, 3, 16 + i * 3, .8); } },
+    { P: wolle([[-9.5, 28], [9.5, 28], [10, 39], [-10, 39]], 5, .3), f: 'fell', w: 12, d: c => { for (let i = -2; i < 3; i++) strich(c, i * 3.6, 30, i * 3.6 + 1, 33, i * 3.4, 36, .9, '#8d7a6a'); } }] },
+  faust: { box: [-13, -7, 15, 24], st: () => [
+    { P: pfad('M-6.500-2 6.500-2C10 2 10 8 9 13 8 19-4 20-7 15-9 10-8.500 2-6.500-2Z'), f: 'leder', w: 13, d: c => {
+      strich(c, -7, 12, 0, 9.500, 9, 11, 1.5); for (const x of [-3, .8, 4.6]) strich(c, x, 11, x + .6, 14, x - .2, 18, 1.2); strich(c, -6, 2.500, 0, 4, 7, 2.500, 1); } },
+    { P: pfad('M5 1C11 2 13 7 11 11 9 13 6 11 5.500 7Z'), f: 'leder', w: 7 }] },
+  hand: { box: [-15, -7, 18, 30], st: () => [
+    { P: pfad('M-6-2 6-2C8 3 9 7 9 11L9.500 21C9 24 5.800 24 5.600 21L4.800 14 4 25C3.500 28 0 28 0 25L-.500 14-2.500 24C-3.500 26.500-6.500 25.500-6 22.500L-5 13-7.500 19C-9 21-11.500 19.500-10.500 17L-7.500 9C-8 5-7.500 1-6-2Z'), f: 'leder', w: 11, d: c => { strich(c, -5, 9, 0, 11.500, 7, 9, 1.1); strich(c, -6, 2.500, 0, 4, 7, 2.500, 1); } },
+    { P: pfad('M7 2C11 3 15 7 16 11 15 14 12 13 10.500 11L7 9Z'), f: 'leder', w: 6 }] },
+  oberschenkel: { box: [-20, -20, 20, 74], st: () => [
+    { P: rohr(29, 21, 55, 3, 1), f: 'hose', w: 25, ns: 1, d: c => {
+      strich(c, -9, 44, 0, 51, 9, 47, 1.7); strich(c, -9, 50, 0, 57, 8, 53, 1.3); strich(c, 13, 18, 9, 30, 9, 42, 1.4);
+      for (let i = 0; i < 7; i++) strich(c, 13 - i * .4, 16 + i * 3.6, 9, 19 + i * 3.6, 6, 22 + i * 3.6, .9); } },
+    { P: pfad('M-15 10C-5 16 6 16 16 11L16 17C6 22-5 22-15 16Z'), f: 'rot', w: 6, d: c => { c.setLineDash([2, 2]); c.strokeStyle = '#f2e4c8'; c.lineWidth = .9; c.beginPath(); c.moveTo(-15, 13); c.bezierCurveTo(-5, 19, 6, 19, 16, 14); c.stroke(); c.setLineDash([]); } }] },
+  unterschenkel: { box: [-18, -16, 18, 66], st: () => [
+    { P: rohr(21, 15, 50, 0, 5), f: 'hose', w: 19, ns: 1, d: c => { strich(c, -9, 3, 0, 9, 9, 4, 1.6); for (let i = 0; i < 4; i++) strich(c, 9, 9 + i * 3.4, 6, 11 + i * 3.4, 3, 14 + i * 3.4, .9); } },
+    { P: pfad('M-10.500 27C-4 30 4 30 9.500 27L9 53-9 53Z'), f: 'leder', w: 15, d: c => {
+      for (let y = 33; y < 50; y += 5) { strich(c, 0, y, 4, y + 2, 8.500, y, 1.1); strich(c, 1, y + 3, 5, y + 1, 8.500, y + 3, .8, '#f2e4c8'); } } },
+    { P: wolle([[-11, 22], [10.5, 22], [10.5, 30], [-11, 30]], 5, .32), f: 'fell', w: 10 }] },
+  stiefel: { box: [-18, -14, 46, 26], st: () => [
+    { P: pfad('M-7 12-5 21-2 13 5 13 8 21 11 13 17 13 20 21 23 13 27 13 31 20 32 12 41 17 34 9-10 9Z'), f: 'stahl', w: 7 },
+    { P: pfad('M-9-9 9-9C10-3 14 0 23 2 32 4 35 7 34 11L-11 11C-13 5-11-2-9-9Z'), f: 'leder', w: 15, d: c => {
+      strich(c, 8, -3, 11, 0, 16, 1, 1.4); strich(c, 6, 0, 10, 4, 15, 4, 1.2); strich(c, 25, 3, 22, 7, 24, 11, 1.4);
+      c.fillStyle = '#2a1a20'; c.fillRect(-13, 8.200, 50, 4); } },
+    { P: pfad('M-11 3C-2 6 6 4 12-1L15 1.500C8 8-2 9-12 6.500Z'), f: 'kupfer', w: 4 }] },
+  rucksack: { box: [-74, -110, -2, 14], st: () => [
+    { P: kreis(-31, -84, 10), f: 'gold', w: 17 }, { P: kreis(-48, -82, 9), f: 'rot', w: 16 }, { P: kreis(-21, -80, 7), f: 'eis', w: 12 },
+    { P: pfad('M-40-106-37-97-29-101-34-93-27-88-36-88-39-79-42-88-51-88-44-93-49-101-42-97Z'), f: 'stroh', w: 8 },
+    { P: pfad('M-14-74C-28-80-54-80-60-66-66-50-66-24-63-8-58 1-24 3-14-4Z'), f: 'leder', w: 34, d: c => {
+      for (let i = 0; i < 9; i++) strich(c, -24 + i * .3, -44 + i * 4, -20, -42 + i * 4, -15, -39 + i * 4, 1);
+      strich(c, -62, -30, -50, -24, -36, -28, 1.5); } },
+    { P: pfad('M-58-30C-50-27-36-27-30-30L-30-9C-36-4-52-4-58-9Z'), f: 'leder', w: 16, d: c => { strich(c, -57, -22, -44, -17, -31, -22, 1.5); } },
+    { P: pfad('M-13-76C-28-84-56-84-64-68-67-60-66-54-64-50-52-44-30-45-14-50Z'), f: 'rot', w: 24, d: c => { strich(c, -60, -54, -40, -49, -18, -54, 1.2, '#d98b76'); } },
+    { P: pfad('M-50-62-45-62-45-36-50-36Z'), f: 'leder', w: 4 }, { P: pfad('M-31-62-26-62-26-36-31-36Z'), f: 'leder', w: 4 },
+    { P: pfad('M-52-49-43-49-43-41-52-41Z'), f: 'kupfer', w: 7 }, { P: pfad('M-33-49-24-49-24-41-33-41Z'), f: 'kupfer', w: 7 }] },
+  rumpf: { box: [-34, -88, 40, 46], st: () => [
+    { P: pfad('M-17-66C-12-78 8-80 18-70 27-60 26-42 20-22 18-14 19-6 21 0 25 12 28 20 30 28L-24 31C-23 14-21 4-18-6-22-28-25-50-17-66Z'), f: 'mantel', w: 33, d: c => {
+      strich(c, -20, -8, -14, 8, -16, 26, 2); strich(c, -9, 2, -5, 14, -7, 27, 1.7); strich(c, 4, 3, 5, 14, 3, 26, 1.5);
+      strich(c, -19, -20, -10, -14, 0, -17, 1.8); strich(c, -20, -28, -13, -23, -4, -26, 1.4); strich(c, -14, -56, -10, -46, -13, -36, 1.6);
+      for (let i = 0; i < 9; i++) strich(c, 24 - i * .4, -54 + i * 3.8, 20, -51 + i * 3.8, 16.500, -47 + i * 3.8, 1); 
+      for (let i = 0; i < 6; i++) strich(c, -3 + i * 3.4, 4, -2 + i * 3.6, 9, -3.500 + i * 4, 14, .9); } },
+    { P: pfad('M4-75C10-60 6-46-15-32L-20-37C-3-46 0-58-5-75Z'), f: 'leder', w: 8, d: c => strich(c, -1, -74, 4, -55, -14, -37, .8, '#e0b27c') },
+    { P: wolle([[12, -70], [20, -68], [20, -40], [15, -16], [21, 24], [13, 25], [8, -16], [13, -42]], 6, .22), f: 'fell', w: 9 },
+    { P: wolle([[-26, 24], [31, 20], [33, 31], [-26, 36]], 7, .3), f: 'fell', w: 13, d: c => { for (let i = 0; i < 10; i++) strich(c, -22 + i * 5.4, 27, -21 + i * 5.4, 30, -23 + i * 5.4, 33, 1, '#a08c7c'); } },
+    ...[-56, -41, -26].map((y, i) => ({ P: pfad(`M${5 - i} ${y - 3}L${23 - i * 1.500} ${y - 4} ${23 - i * 1.500} ${y + 3} ${5 - i} ${y + 4}Z`), f: 'kupfer', w: 6, d: c => { c.fillStyle = '#5c2d20'; c.fillRect(11 - i, y - 1.600, 7, 3); } })),
+    { P: pfad('M-20-9C-6-4 10-4 20-9L21-2C10 4-8 4-20-2Z'), f: 'rot', w: 7, d: c => { c.setLineDash([2.4, 2.4]); c.strokeStyle = '#f2e4c8'; c.lineWidth = 1; c.beginPath(); c.moveTo(-20, -5.500); c.bezierCurveTo(-6, -.5, 10, -.5, 21, -5.500); c.stroke(); c.setLineDash([]); } },
+    { P: pfad('M-12-2C-17 3-17 13-12 16-7 14-6 4-9-2ZM-12 2C-9 5-10 11-12 12-14 10-14 5-12 2Z'), f: 'stahl', w: 5 },
+    { P: pfad('M14-10C20-11 22-5 20-1 16 2 11 0 11-5ZM15-7C13-5 14-2 16-2 19-3 19-7 15-7Z'), f: 'stahl', w: 5 }] },
+  zopf: { box: [-14, -6, 16, 56], st: () => [
+    { P: pfad('M-9-4 10-4C13 4 11 10 9 13 13 18 11 23 8 26 11 30 9 35 6 38L-3 38C-7 35-8 30-6 26-10 22-10 17-8 13-11 8-11 2-9-4Z'), f: 'bart', w: 16, d: c => {
+      for (const y of [4, 16, 28]) { strich(c, -9, y - 3, -1, y + 1, 3, y + 9, 1.7); strich(c, 10, y - 2, 6, y + 4, 1, y + 6, 1.7); strich(c, -5, y - 3, 1, y, 5, y + 5, .8, '#8b98b5'); strich(c, 7, y - 4, 4, y, 0, y + 2, .8, '#8b98b5'); } } },
+    { P: pfad('M-5 36 8 36 8 43-5 43Z'), f: 'kupfer', w: 8 },
+    { P: pfad('M-4 43 7 43C9 47 5 50 3 55 1 50-6 49-4 43Z'), f: 'bart', w: 8 }] },
+  bommel: { box: [-13, -13, 13, 13], st: () => [{ P: wolle([[-4, -8], [4, -8], [8, -3], [8, 4], [3, 8], [-4, 8], [-8, 3], [-8, -4]], 5, .35), f: 'fell', w: 14 }] },
+  haken: { box: [-16, -10, 16, 28], st: () => [
+    { P: pfad('M-2-2 2-2 3 14C8 15 11 10 10 3L14 6C15 16 9 22 0 22-9 22-15 16-14 6L-10 3C-11 10-8 15-3 14Z'), f: 'stahl', w: 7 },
+    { P: pfad('M0-8A4 4 0 1 1-.1-8ZM0-5.500A1.500 1.500 0 1 0 .1-5.500Z'), f: 'stahl', w: 3 }] },
+  kugelrot: { box: [-24, -8, 24, 48], st: () => kugel('rot') },
+  kugelgold: { box: [-24, -8, 24, 48], st: () => kugel('gold') },
+  kugeleis: { box: [-24, -8, 24, 48], st: () => kugel('eis') },
+  strohstern: { box: [-26, -8, 26, 52], st: () => {
+    const P = new Path2D(), n = 8;
+    for (let i = 0; i < n; i++) { const a = i / n * TAU - PI / 2, r = i % 2 ? 16 : 22, x = cos(a), y = sin(a), q = 4.4;
+      P.moveTo(x * 3 - y * 1.500, 26 + y * 3 + x * 1.500); P.lineTo(x * r - y * q, 26 + y * r + x * q); P.lineTo(x * (r - 4), 26 + y * (r - 4)); P.lineTo(x * r + y * q, 26 + y * r - x * q); P.lineTo(x * 3 + y * 1.500, 26 + y * 3 - x * 1.500); P.closePath(); }
+    return [{ P, f: 'stroh', w: 4 }, { P: kreis(0, 26, 5.5), f: 'rot', w: 7 }]; } },
+  stern: { box: [-46, -48, 46, 46], st: () => {
+    const p = (r, q, o) => { const P = new Path2D(); for (let i = 0; i < 10; i++) { const a = i / 10 * TAU - PI / 2 + o, k = i % 2 ? q : r; P.lineTo(cos(a) * k, sin(a) * k); } P.closePath(); return P; };
+    return [{ P: p(40, 17, 0), f: 'gold', w: 26, d: c => { for (let i = 0; i < 5; i++) { const a = i / 5 * TAU - PI / 2; c.beginPath(); c.moveTo(0, 0); c.lineTo(cos(a) * 40, sin(a) * 40); c.lineTo(cos(a + PI / 5) * 17, sin(a + PI / 5) * 17); c.closePath(); c.fillStyle = 'rgba(150,80,20,.38)'; c.fill(); strich(c, 0, 0, cos(a) * 19, sin(a) * 19, cos(a) * 38, sin(a) * 38, 1.6); } } }]; } }
+};
+function kugel(f) { return [
+  { P: kreis(0, 26, 17), f, w: 30, d: c => {
+    c.strokeStyle = 'rgba(255,240,200,.75)'; c.lineWidth = 1.6; c.beginPath(); c.ellipse(0, 25, 17, 5, 0, .15, PI - .15); c.stroke(); c.beginPath(); c.ellipse(0, 29, 17, 5, 0, .2, PI - .2); c.stroke();
+    c.fillStyle = '#fff'; c.beginPath(); c.ellipse(-7, 18, 2.6, 4.4, .7, 0, TAU); c.fill(); } },
+  { P: pfad('M-4.500 5 4.500 5 5 11-5 11Z'), f: 'kupfer', w: 6 }]; }
+
+/* Kopf: im dreifachen Maßstab konstruiert (Einheiten / 3) */
+function kopfStuecke(miene) {
+  const st = [];
+  st.push({ P: pfad('M-16-30 18-26 16 10-16 10Z'), f: 'haut', w: 26 });                                   // Hals
+  st.push({ P: pfad('M-26-76C-36-80-38-62-32-54-28-50-24-52-23-58Z'), f: 'haut', w: 10, d: c => strich(c, -31, -72, -36, -62, -28, -56, 2) }); // Ohr
+  st.push({ P: pfad('M-26-98C-29-74-28-52-22-36-12-18 14-10 28-20 37-28 40-40 41-52 44-58 43-64 41-69 45-76 44-86 42-98Z'), f: 'haut', w: 40, d: c => {
+    // Wetterfalten, Wange, Stirn
+    strich(c, -13, -70, -18, -66, -22, -68, 1.8); strich(c, -13, -66, -18, -62, -21, -60, 1.6); strich(c, -12, -74, -17, -74, -21, -77, 1.4);
+    strich(c, -4, -87, 8, -91, 19, -88, 1.5); strich(c, 26, -89, 33, -91, 40, -88, 1.3);
+    strich(c, -4, -58, 3, -54, 10, -57, 1.6); strich(c, 10, -56, 6, -50, -2, -46, 2); 
+    c.fillStyle = 'rgba(178,66,52,.42)'; c.beginPath(); c.ellipse(-2, -51, 11, 7, -.2, 0, TAU); c.fill(); c.beginPath(); c.ellipse(36, -53, 6, 6, 0, 0, TAU); c.fill();
+    for (let i = 0; i < 6; i++) strich(c, -24 + i * 3.200, -50 + i * 1.500, -21 + i * 3.200, -46 + i * 1.500, -20 + i * 3.200, -41 + i * 1.500, 1.2); } });
+  const auge = (x, y, r, zu) => ({ P: zu ? kreis(x, y + 1, .1) : pfad(`M${x - r} ${y + 1}Q${x} ${y - r * .85} ${x + r} ${y}Q${x} ${y + r * .8} ${x - r} ${y + 1}Z`), f: 'bart', w: 3, zu, d: c => {
+    if (zu) return; const g = miene === 'oh' ? .85 : 1; c.fillStyle = '#35618f'; c.beginPath(); c.arc(x + 1.5, y, r * .56 * g, 0, TAU); c.fill(); c.fillStyle = TUSCHE; c.beginPath(); c.arc(x + 1.5, y, r * .33 * g, 0, TAU); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(x + .3, y - 1.8, 1.3, 0, TAU); c.fill(); } });
+  const gross = miene === 'oh' ? 1.3 : 1;
+  st.push(auge(6, -69, 8 * gross, miene === 'zwinkern'), auge(33, -70, 6 * gross, false));
+  st.push({ P: new Path2D(), f: 'haut', w: 1, frei: c => {
+    strich(c, 26, -72, 33, -79 - (gross - 1) * 8, 41, -72, 3);
+    if (miene === 'zwinkern') { strich(c, -5, -67, 5, -77, 16, -67, 5.5); for (const [x, y] of [[-14, -73], [-16, -67], [-13, -61]]) strich(c, -4, -67, (x - 4) / 2, (y - 67) / 2 - 1, x, y, 2.2); strich(c, -1, -61, 6, -58, 14, -62, 2); }
+    else { strich(c, -4, -70, 6, -79 - (gross - 1) * 9, 15, -70, 3.6); strich(c, 0, -62, 6, -60, 13, -63, 1.6); } } });
+  st.push({ P: pfad('M20-76C23-68 34-60 36-53 38-45 31-42 24-43 17-41 11-45 14-51 17-55 19-62 18-74Z'), f: 'haut', w: 17, ns: 1, d: c => {
+    c.fillStyle = 'rgba(178,60,50,.4)'; c.beginPath(); c.ellipse(27, -50, 9, 7, 0, 0, TAU); c.fill(); } });
+  st.push({ P: new Path2D(), f: 'haut', w: 1, frei: c => { strich(c, 22, -76, 34, -62, 36, -53, 2.4); strich(c, 36, -54, 38, -44, 27, -43, 3); strich(c, 14, -51, 10, -44, 17, -43, 2.6); strich(c, 19, -45, 22, -48, 25, -44, 2); } });
+  // Backenbart
+  st.push({ P: pfad('M-24-78C-34-60-38-34-26-14-16 4 8 12 26 4 40-4 47-20 45-42 42-36 38-34 34-34L20-32C6-34-8-40-13-52-16-60-18-68-17-76Z'), f: 'bart', w: 34, d: c => {
+    for (let i = 0; i < 6; i++) strich(c, -23 + i * 3, -60 + i * 6, -26 + i * 6, -36 + i * 5, -14 + i * 7, -16 + i * 3, 2, '#5d6b90');
+    for (let i = 0; i < 4; i++) strich(c, 14 + i * 8, -26 + i * -1, 14 + i * 8, -12, 10 + i * 8, 0 - i * 2, 1.8, '#5d6b90');
+    strich(c, -26, -40, -24, -18, -8, -4, 2.4); } });
+  if (miene === 'oh') st.push({ P: kreis(25, -22, 6.5, 8.5), f: 'rot', w: 10 });
+  else st.push({ P: pfad('M14-27C20-20 32-20 37-28 33-24 20-24 14-27Z'), f: 'rot', w: 4 });
+  // Schnurrbart
+  st.push({ P: pfad('M25-43C16-46 6-40 0-36-6-33-12-34-15-38-15-26-6-20 4-23 14-25 21-30 25-33 29-30 34-26 41-26 48-26 52-32 51-39 47-35 43-36 39-39 34-43 30-45 25-43Z'), f: 'bart', w: 13, d: c => {
+    strich(c, 23, -39, 12, -34, 0, -28, 1.7, '#5d6b90'); strich(c, 21, -35, 12, -29, 3, -26, 1.3, '#5d6b90'); strich(c, 28, -39, 36, -33, 46, -32, 1.7, '#5d6b90'); strich(c, 25, -43, 24, -38, 25, -33, 2); } });
+  // Buschige Brauen
+  const hb = miene === 'oh' ? -7 : 0;
+  st.push({ P: pfad(`M-9 ${-78 + hb}L-6 ${-84 + hb} -2 ${-83 + hb} 2 ${-89 + hb} 6 ${-85 + hb} 11 ${-88 + hb} 13 ${-83 + hb} 20 ${-80 + hb} 18 ${-75 + hb} 9 ${-79 + hb} 0 ${-78 + hb} -5 ${-74 + hb}Z`), f: 'bart', w: 7 });
+  st.push({ P: pfad(`M25 ${-80 + hb}L28 ${-84 + hb} 32 ${-88 + hb} 35 ${-85 + hb} 40 ${-88 + hb} 42 ${-83 + hb} 47 ${-81 + hb} 43 ${-77 + hb} 35 ${-80 + hb} 27 ${-76 + hb}Z`), f: 'bart', w: 6 });
+  // Mütze, Fellrand, Gletscherbrille
+  st.push({ P: pfad('M-34-100C-40-128-26-150-4-152 24-154 48-134 48-106Z'), f: 'rot', w: 46, d: c => { strich(c, -30, -112, -18, -132, 2, -146, 3); strich(c, -20, -108, -8, -124, 14, -138, 2.2); for (let i = 0; i < 7; i++) strich(c, 44 - i * 2, -118 - i * 3.5, 36 - i * 2, -114 - i * 3.500, 30 - i * 2, -106 - i * 3.500, 1.8); } });
+  st.push({ P: wolle([[-38, -106], [48, -108], [50, -92], [20, -89], [-36, -91]], 11, .3), f: 'fell', w: 20, d: c => { for (let i = 0; i < 8; i++) strich(c, -30 + i * 10, -103, -28 + i * 10, -98, -31 + i * 10, -94, 1.8, '#a08c7c'); } });
+  st.push({ P: pfad('M-37-124C-10-119 20-120 48-125L48-117C20-111-10-111-38-115Z'), f: 'leder', w: 8 });
+  for (const [x, rx] of [[7, 15], [35, 12.5]]) {
+    st.push({ P: kreis(x, -119, rx, 14.5), f: 'kupfer', w: 16 });
+    st.push({ P: kreis(x, -119, rx - 4, 10.5), f: 'eis', w: 14, d: c => {
+      const g = c.createLinearGradient(x - 8, -130, x + 8, -108); g.addColorStop(0, '#17264f'); g.addColorStop(.49, '#24407a'); g.addColorStop(.5, '#e07a35'); g.addColorStop(1, '#ffc368'); c.fillStyle = g; c.fillRect(x - 20, -140, 40, 40);
+      c.fillStyle = 'rgba(255,255,255,.85)'; c.beginPath(); c.moveTo(x - 7, -120); c.lineTo(x + 1, -129); c.lineTo(x + 4, -127); c.lineTo(x - 5, -116); c.fill(); } });
+  }
+  return st;
+}
+for (const m of ['normal', 'zwinkern', 'oh']) TEILE['kopf_' + m] = { box: [-20, -58, 24, 8], q: 1 / 3, st: () => kopfStuecke(m) };
+
+let S = 1, BK = 2;                       // Geräte-Pixel je Einheit, Backmaßstab der Figur
+const cache = new Map(), stuecke = {};
+const STUFEN = 12;
+const holeStuecke = n => stuecke[n] || (stuecke[n] = TEILE[n].st());
+function backe(name, fern, stufe) {      // stufe < 0: nur Tusche-Silhouette
+  const key = name + (fern ? 'f' : 'n') + stufe; let e = cache.get(key); if (e) return e;
+  const T = TEILE[name], q = T.q || 1, b = T.box, pad = 4;
+  const cv = leinwand((b[2] - b[0] + pad * 2) * BK, (b[3] - b[1] + pad * 2) * BK), c = cv.getContext('2d');
+  c.scale(BK, BK); c.translate(pad - b[0], pad - b[1]); c.scale(q, q); c.lineJoin = c.lineCap = 'round';
+  if (stufe < 0) { c.strokeStyle = c.fillStyle = TUSCHE; c.lineWidth = 4.2 / q; for (const s of holeStuecke(name)) { if (s.zu) continue; c.stroke(s.P); c.fill(s.P); } }
+  else {
+    const a = stufe / STUFEN * TAU, L = [cos(a), sin(a)], pal = fern ? FERN : F, bx = b.map(v => v / q);
+    for (const s of holeStuecke(name)) {
+      if (s.frei) { s.frei(c); continue; } if (s.zu) continue;
+      if (!s.ns) { c.strokeStyle = TUSCHE; c.lineWidth = q < 1 ? 4.4 : 2.1; c.stroke(s.P); }
+      zelle(c, s.P, pal[s.f], s.w, L, bx, { raster: q < 1 ? 5.5 : 2.5, matt: q < 1 && s.w < 8 });
+      if (s.d) { c.save(); c.clip(s.P); s.d(c); c.restore(); }
+    }
+  }
+  e = { cv, x: b[0] - pad, y: b[1] - pad, w: cv.width / BK, h: cv.height / BK }; cache.set(key, e); return e;
+}
+function lichtStufe(w, f) { const x = LICHT[0], y = LICHT[1], lx = (x * cos(w) + y * sin(w)) * f, ly = -x * sin(w) + y * cos(w); return ((Math.round(atan2(ly, lx) / TAU * STUFEN) % STUFEN) + STUFEN) % STUFEN; }
+let g;                                   // aktueller Zeichenkontext
+function teil(name, x, y, w, fx, o = 0, fern = false, sk = 1) {   // o: 0 beides, 1 Tusche, 2 Farbe
+  const f = fx < 0 ? -1 : 1;
+  g.save(); g.translate(x, y);
+  if (o !== 2) { const e = backe(name, false, -1); g.save(); g.rotate(w); g.scale(fx * sk, sk); g.drawImage(e.cv, e.x, e.y, e.w, e.h); g.restore(); g.save(); g.translate(1.1, 1.3); g.rotate(w); g.scale(fx * sk, sk); g.drawImage(e.cv, e.x, e.y, e.w, e.h); g.restore(); }
+  if (o !== 1) { const e = backe(name, fern, lichtStufe(w, f)); g.rotate(w); g.scale(fx * sk, sk); g.drawImage(e.cv, e.x, e.y, e.w, e.h); }
+  g.restore();
+}
+
+/* Inverse Kinematik für zwei Knochen; seite bestimmt die Knickrichtung */
+const LAENGE = { oa: 42, ua: 40, os: 56, us: 54 };
+function ik(ax, ay, tx, ty, l1, l2, seite) {
+  let dx = tx - ax, dy = ty - ay, d = hypot(dx, dy) || .001; const m = l1 + l2 - .6, n = abs(l1 - l2) + 14;
+  if (d > m) { dx *= m / d; dy *= m / d; d = m; } else if (d < n) { dx *= n / d; dy *= n / d; d = n; }
+  const a = atan2(dy, dx), b = Math.acos(clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1)) * seite;
+  const ex = ax + cos(a + b) * l1, ey = ay + sin(a + b) * l1, hx = ax + dx, hy = ay + dy;
+  return { ex, ey, hx, hy, w1: atan2(ey - ay, ex - ax) - PI / 2, w2: atan2(hy - ey, hx - ex) - PI / 2 };
+}
+
+/* =====================================================================
+   4  BAUM – einzelne Äste mit Zweigen, Nadeln, Schnee und Raster
+   ===================================================================== */
+const GRUEN = { b: '#236b4f', s1: '#174b42', s2: '#0d2f37', hi: '#4c9c70' };
+function nadelzweig(x0, y0, x1, y1, bx, by, w, r) {        // stachelige Zweigform
+  const l = hypot(x1 - x0, y1 - y0), n = max(4, Math.round(l / 6.4)), A = [], B = [], K = [];
+  const p = t => { const u = 1 - t; return [u * u * x0 + 2 * u * t * bx + t * t * x1, u * u * y0 + 2 * u * t * by + t * t * y1]; };
+  for (let i = 0; i < n; i++) {
+    const t = i / n, a = p(t), b = p(min(1, t + .02)); let dx = b[0] - a[0], dy = b[1] - a[1]; const d = hypot(dx, dy) || 1; dx /= d; dy /= d;
+    const k = w * (1 - t * .55) * (.8 + r() * .45), v = k * .85 + 2;
+    A.push([a[0] - dy * 1.4, a[1] + dx * 1.4], [a[0] - dy * k + dx * v, a[1] + dx * k + dy * v]);
+    B.unshift([a[0] + dy * k + dx * v, a[1] - dx * k + dy * v], [a[0] + dy * 1.4, a[1] - dx * 1.4]);
+    K.push([a[0], a[1], a[0] + dy * k * .8 + dx * v, a[1] - dx * k * .8 + dy * v], [a[0], a[1], a[0] - dy * k * .8 + dx * v, a[1] + dx * k * .8 + dy * v]);
+  }
+  const P = new Path2D(); for (const q of A.concat([[x1, y1]], B)) P.lineTo(q[0], q[1]); P.closePath(); return { P, K, x0, y0, x1, y1, bx, by };
+}
+const AST = 170, WINKEL = [8, 30, 52, 74, 90];
+let aeste = [], R = 2;                   // R: Pixel je Einheit für den Baum
+function baueAst(wi, seite, v) {
+  const r = zufall(wi * 97 + v * 13 + (seite > 0 ? 5 : 0) + 3), a = WINKEL[wi] * PI / 180, ca = cos(a) * seite, sa = sin(a);
+  const box = [-130, -90, 215, 260], cv = leinwand((box[2] - box[0]) * R, (box[3] - box[1]) * R), c = cv.getContext('2d');
+  // Kasten bei linken Ästen gespiegelt
+  const ox = seite > 0 ? -box[0] : box[2]; c.scale(R, R); c.translate(ox, -box[1]); c.lineJoin = c.lineCap = 'round';
+  const flach = cos(a), sp = t => [ca * AST * t, sa * AST * t + (16 * sin(PI * t) - 30 * t * t) * flach];
+  const Z = [], N = 10;
+  for (let i = 0; i < N; i++) {
+    const t = .1 + .8 * i / N, p = sp(t), q = sp(t + .03), ta = atan2(q[1] - p[1], q[0] - p[0]);
+    for (const s of [-1, 1]) {
+      const w = ta + s * (1.0 - .5 * t + (r() - .5) * .22), l = (20 + 66 * (1 - t) * min(1, t * 2.6 + .35)) * (.82 + r() * .36);
+      const ex = p[0] + cos(w) * l, ey = p[1] + sin(w) * l * (.72 + .28 * sa) + l * .13;
+      Z.push(nadelzweig(p[0], p[1], ex, ey, (p[0] + ex) / 2, (p[1] + ey) / 2 + l * .1, 8.4, r));
+    }
+  }
+  const e = sp(1), m = sp(.8), f = sp(.9); Z.push(nadelzweig(m[0], m[1], e[0], e[1], f[0], f[1], 9, r));
+  c.strokeStyle = TUSCHE; c.lineWidth = 5; for (const z of Z) c.stroke(z.P);
+  const p5 = sp(.5), p1 = sp(1); c.lineWidth = 8; c.beginPath(); c.moveTo(0, 0); c.quadraticCurveTo(p5[0] * 2 - p1[0] / 2, p5[1] * 2 - p1[1] / 2, p1[0], p1[1]); c.stroke();
+  for (const z of Z) {
+    c.lineWidth = 1.5; c.strokeStyle = TUSCHE; c.stroke(z.P); c.fillStyle = GRUEN.b; c.fill(z.P);
+    sichel(c, z.P, LICHT[0] * 4.6, LICHT[1] * 4.6, GRUEN.s1); sichel(c, z.P, LICHT[0] * 1.8, LICHT[1] * 1.8, GRUEN.s2); sichel(c, z.P, -LICHT[0] * 2.6, -LICHT[1] * 2.6, GRUEN.hi);
+    c.lineWidth = .9; for (const k of z.K) { const hell = (k[2] - k[0]) * LICHT[0] + (k[3] - k[1]) * LICHT[1] > 1; c.strokeStyle = hell ? '#7fbf94' : '#08222b'; c.beginPath(); c.moveTo(lerp(k[0], k[2], .1), lerp(k[1], k[3], .1)); c.lineTo(lerp(k[0], k[2], .82), lerp(k[1], k[3], .82)); c.stroke(); }
+    strich(c, z.x0, z.y0, z.bx, z.by, z.x1, z.y1, 2.4, '#3a2a2c');
+  }
+  // Tiefe zum Stamm hin: Tonstufen und auslaufendes Raster (Variante 2: freiliegende Griffäste ohne Tiefe)
+  if (v < 2) {
+  c.globalCompositeOperation = 'source-atop';
+  for (const [k, al] of [[.62, .16], [.45, .22], [.28, .3]]) { c.fillStyle = `rgba(7,13,38,${al})`; c.beginPath(); c.arc(0, 0, AST * k, 0, TAU); c.fill(); }
+  raster(c, -220, -90, 220, 260, 4.4, (x, y) => { const d = hypot(x, y) / AST; return d > .95 ? 0 : 1.7 * (1 - glatt(.4, .95, d)); }, 'rgba(7,13,38,.62)');
+  c.globalCompositeOperation = 'source-over'; }
+  // Schneepolster
+  const K = [];
+  for (let i = 0; i < 15; i++) { const t = .42 + .54 * i / 14, p = sp(t), d = (5.5 + r() * 4.5) * (1 - abs(t - .68) * .9); if (r() < .12) continue; K.push([p[0] + (r() - .5) * 8 * sa, p[1] - 3 - r() * 3, d * (1 + sa * .15)]); }
+  for (const z of Z) if (r() < .17) { const n = 3 + floor(r() * 2), b0 = .5 + r() * .2; for (let i = 0; i < n; i++) { const t = b0 + i * .1; K.push([lerp(z.x0, z.x1, t), lerp(z.y0, z.y1, t) - 2, 3.4 + r() * 2.4]); } }
+  const kreise = (dx, dy, q, plus, farbe) => { c.fillStyle = farbe; c.beginPath(); for (const k of K) { const d = max(.4, k[2] * q + plus); c.moveTo(k[0] + dx + d, k[1] + dy); c.arc(k[0] + dx, k[1] + dy, d, 0, TAU); } c.fill(); };
+  kreise(.6, .9, 1, 1.9, TUSCHE); kreise(0, 0, 1, 0, '#8fa8d6'); kreise(-.7, -.9, .86, 0, '#bccfee'); kreise(-1.4, -1.8, .62, 0, '#eef5ff');
+  return { cv, x: -ox, y: box[1], w: cv.width / R, h: cv.height / R };
+}
+function zeichneAst(c, wi, seite, v, x, y, m, dreh = 0) { const e = aeste[wi][seite > 0 ? 1 : 0][v]; c.save(); c.translate(x, y); if (dreh) c.rotate(dreh); c.scale(m, m); c.drawImage(e.cv, e.x, e.y, e.w, e.h); c.restore(); }
+
+// Aufbau: Astquirle von unten nach oben, innerhalb eines Quirls von außen nach vorn
+const PLAN = (() => {
+  const r = zufall(2412), L = []; let h = 205, lage = 0;
+  while (h < GIPFEL - 28) {
+    const hb = halbeBreite(h) * [1.13, 1, .87][lage++ % 3], n = max(3, Math.round(hb * PI / 82)), q = [];
+    for (let i = 0; i < n; i++) {
+      const a = (-1 + 2 * (i + .5) / n) * PI / 2 * 1.02 + (r() - .5) * .16, m = clamp(hb / 165, .34, 1.12) * (.88 + r() * .24);
+      const tief = 90 - abs(a) / (PI / 2) * 82, wi = tief > 82 ? 4 : tief > 63 ? 3 : tief > 41 ? 2 : tief > 19 ? 1 : 0, s = a < 0 ? -1 : 1, w = WINKEL[wi] * PI / 180;
+      const tx = sin(a) * hb * (.96 + r() * .1), ty = -h + cos(a) * hb * .16 + hb * .1 + (r() - .5) * 14;
+      q.push({ a: abs(a), wi, s, v: r() < .5 ? 0 : 1, x: tx - cos(w) * s * AST * m, y: ty - sin(w) * AST * m, m });
+    }
+    q.sort((x, y) => y.a - x.a); L.push(...q); h += lerp(56, 25, h / GIPFEL);
+  }
+  return L;
+})();
+function zeichneBaum(c, y0, y1) {
+  // dunkler Kern, Stamm mit Rinde
+  c.fillStyle = '#081a26'; c.beginPath(); c.moveTo(0, -GIPFEL + 40); for (let h = GIPFEL - 60; h > 230; h -= 60) c.lineTo(halbeBreite(h) * .72, -h); for (let h = 230; h < GIPFEL - 40; h += 60) c.lineTo(-halbeBreite(h) * .72, -h); c.fill();
+  if (y1 > -330) {
+    const P = pfad('M-46-330C-48-150-54-60-92 14L-40 6-8 20 34 6 96 16C58-60 50-150 46-330Z'); c.lineJoin = 'round'; c.strokeStyle = TUSCHE; c.lineWidth = 8; c.stroke(P);
+    zelle(c, P, { b: '#6a4636', s1: '#49302f', s2: '#2a1e2a', hi: '#8d614a' }, 74, LICHT, [-100, -330, 100, 24], { raster: 5 });
+    c.save(); c.clip(P); const r = zufall(8); for (let i = 0; i < 90; i++) { const x = -56 + r() * 112, y = -300 + r() * 310, l = 16 + r() * 34; strich(c, x, y, x + (r() - .5) * 12, y + l / 2, x + x * .05, y + l, 1.4 + r() * 2.6, r() < .24 ? '#a87a5c' : TUSCHE); } c.restore();
+  }
+  for (const b of PLAN) if (b.y + 240 * b.m > y0 && b.y - 80 * b.m < y1) zeichneAst(c, b.wi, b.s, b.v, b.x, b.y, b.m);
+  // Gipfeltrieb
+  if (y0 < -GIPFEL + 90) { const r = zufall(4), z = nadelzweig(0, -GIPFEL + 74, 0, -GIPFEL - 6, 1, -GIPFEL + 30, 8, r); c.strokeStyle = TUSCHE; c.lineWidth = 5; c.stroke(z.P); c.fillStyle = GRUEN.b; c.fill(z.P); sichel(c, z.P, LICHT[0] * 5, LICHT[1] * 5, GRUEN.s1); strich(c, 0, -GIPFEL + 74, 1, -GIPFEL + 30, 0, -GIPFEL - 8, 5, '#3a2a2c'); }
+  // Mondseite hell, abgewandte Seite in Stufen dunkler
+  c.globalCompositeOperation = 'source-atop';
+  for (const [k, al] of [[.16, .16], [.42, .2], [.68, .24]]) { c.fillStyle = `rgba(8,12,44,${al})`; c.beginPath(); c.moveTo(600, 40); for (let h = 0; h <= GIPFEL; h += 40) c.lineTo(max(60 * k, halbeBreite(max(h, 160)) * (k + .03 * sin(h * .07))), -h); c.lineTo(600, -GIPFEL); c.fill(); }
+  c.fillStyle = 'rgba(150,190,255,.13)'; c.beginPath(); c.moveTo(-600, 40); for (let h = 0; h <= GIPFEL; h += 40) c.lineTo(-halbeBreite(max(h, 160)) * (.5 + .04 * sin(h * .06)), -h); c.lineTo(-600, -GIPFEL); c.fill();
+  c.globalCompositeOperation = 'source-over';
+}
+const BAUM = { x0: -560, y0: -GIPFEL - 40, h: GIPFEL + 80 };
+let kacheln = [], klein = null, leucht = null, hiHalb = 330;
+
+/* =====================================================================
+   5  HINTERGRUND – Himmel, Mond, Berge, Wald (vorgerendert, Parallaxe)
+   ===================================================================== */
+let VW = 370, ebenen = [], himmel = null, mondBild = null, scheinWarm = null, scheinRot = null, birneGelb = null, birneRot = null;
+function baueBirne(f) {
+  const cv = leinwand(16 * BK, 20 * BK), c = cv.getContext('2d'); c.scale(cv.width / 16, cv.height / 20); c.translate(8, 10);
+  c.fillStyle = TUSCHE; c.beginPath(); c.ellipse(0, 0, 5.6, 7.6, 0, 0, TAU); c.fill(); c.fillStyle = f; c.beginPath(); c.ellipse(0, 0, 3.9, 5.9, 0, 0, TAU); c.fill(); c.fillStyle = '#fffbe9'; c.beginPath(); c.ellipse(-.6, -1, 1.8, 3, 0, 0, TAU); c.fill(); return cv;
+}
+function baueHimmel() {
+  const cv = leinwand(VW * S, VH * S), c = cv.getContext('2d'), r = zufall(77); c.scale(S, S);
+  const T = ['#080d26', '#0b1433', '#101d45', '#172a59', '#21396d', '#2f4c82', '#4a6a9c'];
+  c.fillStyle = T[0]; c.fillRect(0, 0, VW, VH);
+  T.forEach((f, i) => { if (!i) return; const y = 60 + i * 98; c.fillStyle = f; c.beginPath(); c.moveTo(0, VH); for (let x = 0; x <= VW + 20; x += 20) c.lineTo(x, y + sin(x * .008 + i * 2) * 14); c.lineTo(VW + 20, VH); c.fill();
+    raster(c, 0, y - 44, VW, y + 16, 7, (x, yy) => 2.5 * clamp((yy - y + 44) / 58), f); });
+  for (let i = 0; i < VW * .28; i++) { const x = r() * VW, y = r() * 520, q = r(); c.globalAlpha = .35 + r() * .6; c.fillStyle = '#e8f1ff'; if (q > .93) { const l = 4 + r() * 3; c.beginPath(); c.moveTo(x, y - l); c.quadraticCurveTo(x, y, x + l, y); c.quadraticCurveTo(x, y, x, y + l); c.quadraticCurveTo(x, y, x - l, y); c.quadraticCurveTo(x, y, x, y - l); c.fill(); } else { c.beginPath(); c.arc(x, y, .5 + q * .9, 0, TAU); c.fill(); } }
+  c.globalAlpha = 1; himmel = cv;
+  // Mond
+  const m = leinwand(260 * S, 260 * S), k = m.getContext('2d'); k.scale(S, S); k.translate(130, 130);
+  const gr = k.createRadialGradient(0, 0, 30, 0, 0, 128); gr.addColorStop(0, 'rgba(196,217,247,.6)'); gr.addColorStop(.45, 'rgba(150,185,240,.2)'); gr.addColorStop(1, 'rgba(150,185,240,0)'); k.fillStyle = gr; k.fillRect(-130, -130, 260, 260);
+  const M = kreis(0, 0, 38); k.strokeStyle = TUSCHE; k.lineWidth = 3.4; k.stroke(M); k.fillStyle = '#f2f5ff'; k.fill(M); sichel(k, M, -7, -6, '#cfdcf5'); rasterSichel(k, M, -16, -12, '#cfdcf5', [-40, -40, 40, 40], 4, 1.2);
+  k.save(); k.clip(M); for (const [x, y, q] of [[-12, -10, 8], [10, 4, 6], [-6, 15, 5], [14, -16, 4], [-22, 8, 3.4], [22, 18, 5]]) { k.fillStyle = '#b9c9ea'; k.beginPath(); k.ellipse(x, y, q, q * .8, 0, 0, TAU); k.fill(); strich(k, x - q, y, x - q, y - q, x + q * .4, y - q * .8, 1.6, '#5d6f9c'); } k.restore(); mondBild = m;
+}
+function baueBerge(i) {
+  const o = [{ h: 520, sp: [250, 420], a: 190, p: .05, hell: '#8fabd6', mit: '#5472a8', dkl: '#304a80', lw: 2.6 }, { h: 460, sp: [150, 330], a: 170, p: .11, hell: '#b4caec', mit: '#4d689c', dkl: '#1f3465', lw: 4 }][i];
+  const B = VW + 140, cv = leinwand(B * S, 900 * S), c = cv.getContext('2d'), r = zufall(31 + i * 9); c.scale(S, S); c.lineJoin = 'round';
+  const n = ceil(B / o.a) + 1, L = []; for (let k = 0; k <= n; k++) L.push([k * o.a * 1.0 - 40 + (r() - .5) * 70 + i * 60, 40 + r() * (o.sp[1] - o.sp[0]) * .8, 150 + r() * 90]); L.sort((a, b) => a[1] - b[1]);
+  for (const [x, y, w] of L) {
+    const H = 520, zack = s => { const P = [[x, y]]; let X = x, Y = y; while (Y < y + H) { const d = 14 + r() * 26; Y += d; X += s * d * (w / 250) * (.55 + r() * .9); P.push([X, Y]); } return P; };
+    const li = zack(-1), re = zack(1), G = [[x, y]]; { let X = x, Y = y; while (Y < y + H) { const d = 18 + r() * 26; Y += d; X += (r() - .42) * 34; G.push([X, Y]); } }
+    const U = new Path2D(); li.slice().reverse().concat(re.slice(1)).forEach(p => U.lineTo(p[0], p[1])); U.closePath();
+    const D = new Path2D(); G.slice().reverse().concat(re.slice(1)).forEach(p => D.lineTo(p[0], p[1])); D.closePath();
+    c.strokeStyle = TUSCHE; c.lineWidth = o.lw * 1.7; c.stroke(U); c.fillStyle = o.hell; c.fill(U); c.fillStyle = o.dkl; c.fill(D);
+    c.save(); c.clip(U);
+    // Felsbänder auf der Lichtseite, Schraffur und Raster im Schatten
+    for (let k = 0; k < 26; k++) { const Y = y + 40 + r() * 330, X = x - r() * (Y - y) * w / 250 * .95, l = 12 + r() * 36; c.fillStyle = r() < .6 ? o.mit : o.dkl; c.beginPath(); c.moveTo(X, Y); c.lineTo(X + l * .35, Y + l * .5); c.lineTo(X + l * .1, Y + l); c.lineTo(X - l * .5, Y + l * 1.25); c.closePath(); c.fill(); if (r() < .6) strich(c, X, Y, X + l * .4, Y + l * .5, X - l * .4, Y + l * 1.2, o.lw * .7); }
+    c.save(); c.clip(D); for (let k = 0; k < 42; k++) { const Y = y + 12 + k * 9; strich(c, x + (Y - y) * .02, Y, x + (Y - y) * .2, Y + 14, x + (Y - y) * (.3 + r() * .35), Y + 34, 1 + r() * o.lw * .5); } raster(c, x, y, x + 330, y + 420, 6, (X, Y) => 2 * clamp((X - x) / 160), o.mit); c.restore();
+    raster(c, x - 300, y + 120, x + 10, y + 500, 6.5, (X, Y) => 2.6 * clamp((Y - y - 120) / 300), o.mit);
+    for (let k = 1; k < G.length; k++) strich(c, G[k - 1][0], G[k - 1][1], (G[k - 1][0] + G[k][0]) / 2 + 2, (G[k - 1][1] + G[k][1]) / 2, G[k][0], G[k][1], o.lw); c.restore();
+  }
+  c.globalCompositeOperation = 'source-atop'; const d = c.createLinearGradient(0, 200, 0, 560); d.addColorStop(0, 'rgba(60,88,140,0)'); d.addColorStop(1, i ? 'rgba(43,66,116,.9)' : 'rgba(74,106,156,.9)'); c.fillStyle = d; c.fillRect(0, 0, B, 900);
+  return { cv, w: B, h: 900, y: i ? 400 : 300, p: o.p };
+}
+function baueWald() {
+  const B = VW + 140, cv = leinwand(B * S, 1100 * S), c = cv.getContext('2d'), r = zufall(5); c.scale(S, S);
+  for (let e = 0; e < 3; e++) { const f = ['#1c3260', '#142549', '#0d1a38'][e];
+    for (let x = -20; x < B + 20; x += 15 + r() * 15) { const h = 70 + r() * 70, y = 40 + e * 42 + r() * 24, w = h * .27; c.fillStyle = f; c.beginPath(); c.moveTo(x, y); for (let k = 1; k <= 7; k++) { c.lineTo(x + w * k / 7 * (.9 + r() * .3), y + h * k / 7 + 5); c.lineTo(x + w * k / 7 * .55, y + h * k / 7); } for (let k = 7; k >= 1; k--) { c.lineTo(x - w * k / 7 * .55, y + h * k / 7); c.lineTo(x - w * k / 7 * (.9 + r() * .3), y + h * k / 7 + 5); } c.fill();
+      c.fillStyle = ['#6d8bc0', '#7f9dd0', '#9db8e4'][e]; for (let k = 1; k < 6; k++) { const q = w * k / 7 * .8; c.beginPath(); c.moveTo(x - q, y + h * k / 7 + 3); c.quadraticCurveTo(x - q * .4, y + h * k / 7 - 6, x + q * .1, y + h * (k - .6) / 7); c.quadraticCurveTo(x - q * .2, y + h * k / 7, x - q, y + h * k / 7 + 3); c.fill(); } }
+    c.fillStyle = f; c.fillRect(0, 130 + e * 42, B, 1100); }
+  return { cv, w: B, h: 1100, y: 590, p: .2 };
+}
+function zeichneSchneewehe(unten) {       // Schneewehe am Stammfuß
+  if (unten < -60) return; const P = pfad('M-230 26C-170 16-130 2-84-4-50-12-20-2 14-5 60-14 100-6 140 6 190 12 220 20 260 28L260 60-230 60Z');
+  g.save(); g.beginPath(); g.rect(-240, -30, 510, 58); g.clip(); g.strokeStyle = TUSCHE; g.lineWidth = 6; g.stroke(P); g.fillStyle = '#dfeafc'; g.fill(P); sichel(g, P, 6, -11, '#bcd0f0'); sichel(g, P, 0, 13, '#ffffff'); g.fillStyle = '#93add9'; g.beginPath(); g.ellipse(70, 26, 150, 12, 0, 0, TAU); g.fill(); g.restore();
+}
+const boden = x => 8 * sin(x * .006 + 1) + 5 * sin(x * .017) ;
+function zeichneBoden(x0, x1, unten, vorn) {
+  if (unten < -60) return; const n = 34, st = (x1 - x0) / n, o = vorn ? 34 : -6, tief = max(400, unten + 40);
+  const huegel = (d, f, am) => { g.beginPath(); g.moveTo(x0, tief); for (let i = 0; i <= n; i++) { const x = x0 + i * st; g.lineTo(x, o + d + boden(x + am) + (vorn ? 0 : 0)); } g.lineTo(x1, tief); g.closePath(); g.fillStyle = f; g.fill(); };
+  huegel(-3.5, TUSCHE, 0); huegel(0, '#dfeafc', 0); huegel(vorn ? 26 : 16, '#bcd0f0', 130); huegel(vorn ? 74 : 60, '#93add9', 420); huegel(vorn ? 150 : 170, '#6885b8', 800);
+}
+
+/* =====================================================================
+   6  SZENENPLAN – Kletterweg, Griffe, Schmuck, Lichterkette
+   ===================================================================== */
+const START_H = 118, MITTE_H = 1130, FALL_H = 1045, ZIEL_H = 2214;
+function wegX(h) {                       // Zickzack
+  const u = (h - START_H) / 415 * PI, a = min(98, halbeBreite(max(h, 200)) * .5), z = -a * Math.asin(.96 * cos(u)) / Math.asin(.96);
+  return lerp(z, -47, glatt(1960, 2190, h));
+}
+const blick = h => h > 2010 ? 1 : wegX(h + 4) >= wegX(h - 4) ? 1 : -1;
+const HUB = 140, PHASE = [0, .5, .52, .02], HALT = [.64, .64, .52, .52];
+function griff(i, k) {
+  const h = (k - PHASE[i]) * HUB, f = blick(clamp(h + 30, START_H + 6, 2200));
+  if (i < 2) return { x: wegX(clamp(h + HUB * .3, START_H, ZIEL_H)) + f * (i ? 20 : 33), y: -(h + 134) };
+  return { x: wegX(clamp(h + HUB * .25, START_H, ZIEL_H)) + f * (i === 2 ? 13 : 28), y: -(h - 40) };
+}
+const SORTEN = ['kugelrot', 'strohstern', 'kugelgold', 'kugeleis'];
+let griffe = [], schmuck = [], kette = [];
+(() => {
+  const r = zufall(99);
+  for (let i = 0; i < 4; i++) for (let k = 0; k < 18; k++) {
+    const h = (k - PHASE[i]) * HUB; if (h < START_H - 80 || h > ZIEL_H + 20) continue; const p = griff(i, k); if (-p.y > 2235 || -p.y < 190) continue;
+    const s = (k + i) % 2 ? 1 : -1, m = clamp(halbeBreite(-p.y) / 200, .42, .78), wi = i < 2 ? 1 : 0, w = WINKEL[wi] * PI / 180;
+    griffe.push({ i, k, wi, s, v: 2, m, x: p.x - s * cos(w) * AST * m * .5, y: p.y - sin(w) * AST * m * .5 - (i < 2 ? 4 : -14) * 1, w: 0, vw: 0, last: 0 });
+    if (i < 2 && -p.y < 2160) schmuck.push({ x: p.x + s * 20, y: p.y + 10, art: SORTEN[(k * 2 + i) % 4], gr: lerp(1, .78, -p.y / GIPFEL), hand: i, k, h });
+  }
+  griffe.sort((a, b) => b.y - a.y);
+  let n = 0; const extra = [];
+  for (let v = 0; v < 4000 && n < 74; v++) {
+    const h = 235 + r() * 1960, hb = halbeBreite(h) * .93, x = (r() * 2 - 1) * hb, y = -h + hb * .1 * (1 - abs(x) / hb);
+    const ab = lerp(98, 56, h / GIPFEL); if (schmuck.concat(extra).some(o => hypot(o.x - x, o.y - y) < ab)) continue;
+    extra.push({ x, y, art: SORTEN[n++ % 4], gr: lerp(1.12, .72, h / GIPFEL), hand: -1, h: h - 20 + r() * 40 });
+  }
+  schmuck.push(...extra);
+  let h = 250, i = 0;
+  while (h < 2230) {
+    const hb = halbeBreite(h) * .95, neig = min(74, hb * .26), sack = 12 + hb * .17, N = max(4, Math.round(hb * 2 / 33)), B = [];
+    for (let j = 0; j <= N; j++) { const u = j / N; B.push({ x: lerp(-hb, hb, u), y: -h + lerp(neig, -neig, u) * .8 + sack * 4 * u * (1 - u), t: -1, rot: (j + i) % 4 === 3, ph: r() * TAU }); }
+    kette.push({ h, B, an: false }); h += lerp(148, 74, h / GIPFEL); i++;
+  }
+})();
+const ANKER = [560, 985, 1428, 1880, 2262].map(h => ({ x: wegX(min(h, 2190)) * .7 + 8, y: -h }));
+
+/* =====================================================================
+   7  ZEITLEISTE – Array aus Phasen mit Dauer, Easing und Kamera
+   ===================================================================== */
+const PHASEN = [
+  { n: 'anflug',  d: .95, e: 'inOut' },
+  { n: 'wurf',    d: .95, e: 'linear' },
+  { n: 'zug',     d: .5,  e: 'sanft' },
+  { n: 'auf1',    d: 3.3, e: 'klettern' },
+  { n: 'rutsch',  d: 2.3, e: 'linear' },
+  { n: 'auf2',    d: 3.2, e: 'klettern' },
+  { n: 'stern',   d: 1.5, e: 'linear' },
+  { n: 'pause',   d: .4,  e: 'linear' },
+  { n: 'blitz',   d: .9,  e: 'out' },
+  { n: 'weit',    d: 1.9, e: 'inOut' },
+  { n: 'ende',    d: Infinity, e: 'linear' }
+];
+let phase = -1, pt = 0, zeit = 0;        // phase -1: Startbild
+let glanz = 0, blitz = 0, sternDa = false, sternHand = false, karteOffen = false;
+const cam = { x: 0, y: -1050, z: .25 }, wackel = { v: 0 };
+const pose = {}, alt = {}; let misch = 1, mischD = .28;
+const seil = { von: null, nach: null, t: 1, da: false, i: -1, weg: 0 };
+const zZ = () => min(530 / 2330, VW * .96 / 1010);
+function kameraZiel() {
+  const n = phase < 0 ? 'start' : PHASEN[phase].n, z0 = zZ(), quer = VW > VH;
+  const ganz = { x: 0, y: -(GIPFEL + 60) / 2 + 125, z: z0 };
+  if (n === 'start' || n === 'anflug') return ganz;
+  if (n === 'weit') return { x: 0, y: -(GIPFEL + 80) / 2 + 20, z: min(z0 * 1.13, VW / 960) };
+  if (n === 'ende') return karteOffen ? (quer ? { x: VW * .2 / .62, y: -GIPFEL + (400 - 150) / .62, z: .62 } : { x: 0, y: -GIPFEL + (400 - 172) / .78, z: .78 }) : { x: 0, y: -(GIPFEL + 80) / 2 + 20, z: min(z0 * 1.13, VW / 960) };
+  if (n === 'wurf' || n === 'zug') return { x: -34, y: -330, z: .98 };
+  if (n === 'rutsch') { const q = glatt(.75, 1.15, pt) * (1 - glatt(1.9, 2.25, pt)); return { x: lerp(pose.x * .55, pose.x - pose.f * 3, q), y: lerp(pose.y - 50, pose.y - 74, q), z: lerp(1, 2, q) }; }
+  if (n === 'stern' || n === 'pause' || n === 'blitz') return { x: -14, y: -GIPFEL + 62, z: 1.22 };
+  return { x: pose.x * .55, y: pose.y - 95, z: 1 };
+}
+
+/* ---------- Posen ---------- */
+// Pose: Becken x/y, Rumpfneigung l, Blick f, Kopf k, Ziele Hände/Füße H[4], Miene, Handform
+function neuePose() { return { x: 0, y: 0, l: 0, f: 1, k: 0, H: [[0, 0], [0, 0], [0, 0], [0, 0]], m: 'normal', off: [0, 0], fuss: [0, 0], seilhand: 0, eb: 1 }; }
+Object.assign(pose, neuePose()); Object.assign(alt, neuePose());
+const letzteK = [0, 0, 0, 0];
+function kletterPose(q, h, melden) {
+  const f = blick(h); q.x = wegX(h); q.y = -h - 5 * abs(sin(h / HUB * TAU)); q.f = f; q.l = f * .1 + .07 * sin(h / HUB * TAU); q.k = -.16 * f + .05 * sin(h / HUB * TAU + 1); q.m = 'normal'; q.off = [0, 0]; q.fuss = [0, 0]; q.seilhand = 0;
+  for (let i = 0; i < 4; i++) {
+    const c = h / HUB + PHASE[i], k = floor(c), t = c - k, a = griff(i, k);
+    if (t < HALT[i]) q.H[i] = [a.x, a.y];
+    else { const u = EASE.sanft((t - HALT[i]) / (1 - HALT[i])), b = griff(i, k + 1), w = sin(PI * u); q.H[i] = [lerp(a.x, b.x, u) + (i < 2 ? f * 13 * w : -f * 15 * w), lerp(a.y, b.y, u)]; if (i > 1) q.fuss[i - 2] = .7 * w; }
+    if (melden) { if (k !== letzteK[i]) { letzteK[i] = k; gelandet(i, k); } }
+  }
+}
+function standPose(q, x) { q.x = x; q.y = -112; q.l = .02; q.f = 1; q.k = -.12; q.m = 'normal'; q.H = [[x + 20, -128], [x + 26, -126], [x - 20, -14], [x + 22, -13]]; q.off = [0, 0]; q.fuss = [0, 0]; q.seilhand = 0; }
+const XS = wegX(START_H);
+function rutschPose(q, t) {
+  const A = ANKER[2], x0 = wegX(MITTE_H) - A.x, r0 = hypot(x0, A.y + MITTE_H), r = r0 + 84 * (1 - exp(-4.6 * t) * cos(10.5 * t)) * glatt(-.05, .12, t);
+  const th = Math.asin(clamp(x0 / r0, -1, 1)) * exp(-1.1 * t) + .2 * exp(-.65 * t) * sin(3.6 * t) * -1;
+  q.x = A.x + sin(th) * r; q.y = A.y + cos(th) * r; const f = blick(MITTE_H - 20); q.f = f;
+  const schreck = 1 - glatt(.55, .85, t), b = sin(t * 13) * schreck;
+  q.l = -f * .3 + th * -.8 + b * .06; q.k = f * (.26 - .1 * schreck); 
+  const sx = q.x + sin(-q.l) * -62, sy = q.y - 62;
+  q.H[0] = [q.x + f * 27 + (q.l * -10), sy - 30];                                                  // hält das Seil
+  const gr = glatt(1.0, 1.25, t) * (1 - glatt(1.9, 2.2, t));                                        // lässiger Gruß
+  const wx = lerp(f * (52 + 16 * b), f * (76 + 4 * sin(t * 14)), gr), wy = lerp(-8 - 38 * b, -26 + 6 * sin(t * 14), gr); q.H[1] = [sx + wx, sy + wy];
+  const s = sin(t * 4.2) * .5; q.H[2] = [q.x + f * (30 + 24 * b * -1) + s * 8, q.y + 90 - 14 * abs(b)]; q.H[3] = [q.x + f * (54 + 22 * b) - s * 9, q.y + 74 - 10 * abs(b)];
+  q.off = [0, 1]; q.fuss = [.35, .1]; q.seilhand = 1;
+  q.m = t < .8 ? 'oh' : t > 1.22 && t < 1.8 ? 'zwinkern' : 'normal';
+}
+function gipfelPose(q) { kletterPose(q, ZIEL_H, false); q.x = -47; q.y = -ZIEL_H; q.f = 1; q.l = .04; q.k = -.08; q.H = [[-10, -2262], [-4, -2256], [-52, -2119], [-24, -2126]]; }
+function berechnePose(q, melden) {
+  q.eb = 1; const n = phase < 0 ? 'start' : PHASEN[phase].n, k = phase < 0 ? 0 : clamp(pt / PHASEN[phase].d), e = phase < 0 ? 0 : EASE[PHASEN[phase].e](k);
+  if (n === 'start' || n === 'anflug') { standPose(q, XS); q.y += 1.2 * sin(zeit * 2.2); q.H[0] = [XS + 24, -134]; q.k = -.2 + .04 * sin(zeit * 1.3); }
+  else if (n === 'wurf') {
+    standPose(q, XS); const aus = glatt(0, .3, k) * (1 - glatt(.4, .55, k)), w = glatt(.38, .56, k), sx = XS - 2, sy = -174;
+    const a = lerp(PI * .5, PI * 1.05, aus), wx = lerp(sx + cos(a) * 62, sx + 40, w), wy = lerp(sy + sin(a) * 62, sy - 68, w); q.H[0] = [wx, wy];
+    q.l = lerp(-.16 * aus, .1, w); q.k = -.32; q.y += 9 * aus - 5 * w; q.H[1] = [XS + lerp(20, 52, aus), lerp(-130, -196, aus)]; q.off = [w, 0];
+  } else if (n === 'zug') { standPose(q, XS); const z = sin(PI * min(1, k * 1.25)); q.l = -.24 * z; q.x -= 7 * z; q.y += 8 * z; q.k = -.3; q.H[0] = [XS + 34, -238 + 22 * z]; q.H[1] = [XS + 30, -212 + 24 * z]; q.seilhand = 1; }
+  else if (n === 'auf1') kletterPose(q, lerp(START_H, MITTE_H, e), melden);
+  else if (n === 'rutsch') rutschPose(q, pt);
+  else if (n === 'auf2') kletterPose(q, lerp(FALL_H, ZIEL_H, e), melden);
+  else {
+    gipfelPose(q);
+    if (n === 'stern') {                 // in den Rucksack greifen, Stern ziehen, aufstecken
+      const P = [[0, -10, -2262], [.24, -84, -2298], [.4, -80, -2286], [.62, -62, -2352], [.86, -12, -2342], [1, -9, -2322]]; let j = 0; while (j < P.length - 2 && k > P[j + 1][0]) j++;
+      const u = EASE.sanft(clamp((k - P[j][0]) / (P[j + 1][0] - P[j][0]))); q.H[0] = [lerp(P[j][1], P[j + 1][1], u), lerp(P[j][2], P[j + 1][2], u)];
+      q.eb = k > .12 && k < .6 ? -1 : 1; q.l = .04 - .12 * glatt(.1, .35, k) + .16 * glatt(.6, .9, k); q.k = k < .5 ? .1 : -.22; q.y -= 5 * glatt(.6, .95, k);
+    } else if (n === 'pause') { q.H[0] = [lerp(-9, -24, k), lerp(-2322, -2292, k)]; q.k = -.24; q.l = .1; }
+    else if (n === 'blitz') { q.eb = -1; q.H[0] = [-108 + 6 * sin(pt * 16), -2326]; q.off = [1, 0]; q.k = -.1; q.l = -.08; }
+    else { const w = zeit * 7; q.eb = -1; q.H[0] = [-108 + 17 * sin(w), -2322 + 4 * cos(w * 2)]; q.off = [1, 0]; q.l = -.1 + .03 * sin(w); q.k = .1 + .05 * sin(w * .5); q.y += 1.5 * sin(w * .5); if (n === 'ende' && zeit % 6 > 5.4) q.m = 'zwinkern'; }
+  }
+}
+function wechsel(i) {
+  alt.x = pose.x; alt.y = pose.y; alt.l = pose.l; alt.k = pose.k; alt.H = pose.H.map(p => p.slice()); alt.fuss = pose.fuss.slice(); misch = 0; phase = i; pt = 0;
+  const n = PHASEN[i].n; mischD = n === 'rutsch' ? .1 : n === 'auf2' ? .4 : .26;
+  if (n === 'auf1' || n === 'auf2') for (let j = 0; j < 4; j++) letzteK[j] = floor((n === 'auf1' ? START_H : FALL_H) / HUB + PHASE[j]);
+  if (n === 'zug') { wackel.v = 1; schneefall(ANKER[0].x, ANKER[0].y, 16); }
+  if (n === 'rutsch') { schneefall(pose.x, pose.y - 60, 26); ton('rutsch'); for (const a of griffe) if (hypot(a.x - pose.x, a.y - pose.y) < 160) a.vw += (Math.random() < .5 ? -1 : 1) * 3; }
+  if (n === 'stern') { seil.weg = 1; }
+  if (n === 'pause') { sternDa = true; sternHand = false; ton('stern'); }
+  if (n === 'blitz') { blitz = 1; allesAn(); for (let j = 0; j < 130; j++) funke(0, -GIPFEL - 36, 1); ton('finale'); }
+  if (n === 'ende') zeigeKarte();
+}
+function wirfSeil(i) { seil.i = i; seil.von = { x: pose.H[0][0], y: pose.H[0][1] }; seil.nach = ANKER[i]; seil.t = 0; seil.da = true; ton('wurf'); }
+function gelandet(i, k) {
+  const a = griffe.find(v => v.i === i && v.k === k); if (a) { a.vw += a.s * (i < 2 ? 2.2 : 3.1); schneefall(a.x + a.s * 50 * a.m, a.y + 6, i < 2 ? 4 : 6); }
+  if (i < 2) { const o = schmuck.find(v => v.hand === i && v.k === k); if (o && !o.da) { o.da = true; o.pop = 0; o.vw = blick(max(0, (k - PHASE[i]) * HUB)) * 4.5; ton('glocke', -o.y / GIPFEL); } }
+}
+function allesAn() { for (const o of schmuck) if (!o.da) { o.da = true; o.flug = null; o.pop = 0; o.vw = (Math.random() - .5) * 6; } for (const r of kette) { r.an = true; for (const b of r.B) if (b.t < 0 || b.t > zeit) b.t = zeit + abs(b.x) / 1500; } }
+
+/* ---------- Teilchen ---------- */
+let teilchen = [];
+function schneefall(x, y, n) { for (let i = 0; i < n && teilchen.length < 260; i++) teilchen.push({ a: 0, x: x + (Math.random() - .5) * 90, y: y + (Math.random() - .5) * 16, vx: (Math.random() - .5) * 34, vy: Math.random() * 30, l: 1.3, d: 1.3, r: 1.6 + Math.random() * 3 }); }
+function funke(x, y, st) { if (teilchen.length > 260) return; const w = Math.random() * TAU, v = (80 + Math.random() * 380) * st, l = 1 + Math.random() * 1.6; teilchen.push({ a: 1, x, y, vx: cos(w) * v, vy: sin(w) * v - 90, l, d: l, r: 1.4 + Math.random() * 2.2 }); }
+
+/* =====================================================================
+   8  SIMULATION
+   ===================================================================== */
+const schweif = [0, 1, 2, 3].map(() => ({ x: 0, y: 0, px: 0, py: 0 })); let schweifNeu = true;
+let fx = 1, zopfW = 0, zopfV = 0;
+const temp = neuePose();
+function schritt(dt) {
+  zeit += dt; if (phase >= 0) { pt += dt; while (pt >= PHASEN[phase].d) { const r = pt - PHASEN[phase].d; wechsel(phase + 1); pt = r; } }
+  berechnePose(temp, phase >= 0); misch = min(1, misch + dt / mischD); const m = EASE.sanft(misch);
+  const vx0 = pose.x, vy0 = pose.y;
+  pose.x = lerp(alt.x, temp.x, m); pose.y = lerp(alt.y, temp.y, m); pose.l = lerp(alt.l, temp.l, m); pose.k = lerp(alt.k, temp.k, m); pose.f = temp.f; pose.m = temp.m; pose.off = temp.off; pose.seilhand = temp.seilhand; pose.eb = temp.eb;
+  for (let i = 0; i < 4; i++) { pose.H[i][0] = lerp(alt.H[i][0], temp.H[i][0], m); pose.H[i][1] = lerp(alt.H[i][1], temp.H[i][1], m); } for (let i = 0; i < 2; i++) pose.fuss[i] = lerp(alt.fuss[i], temp.fuss[i], m);
+  const ge = phase >= 0 ? PHASEN[phase].n : 'start', h = -pose.y, klettert = ge === 'auf1' || ge === 'auf2';
+  fx += clamp(pose.f - fx, -dt * 13, dt * 13);
+  // Seilwürfe
+  if (ge === 'wurf' && seil.i < 0 && pt / PHASEN[phase].d > .52) wirfSeil(0);
+  if (klettert && seil.i < ANKER.length - 1 && seil.t >= 1 && h > -ANKER[seil.i].y - 175) wirfSeil(seil.i + 1);
+  if (seil.t < 1) { seil.t = min(1, seil.t + dt / .42); if (seil.t === 1) { schneefall(seil.nach.x, seil.nach.y, 7); wackel.v = .7; ton('haken'); } }
+  if (seil.weg) seil.weg = max(.001, seil.weg - dt * 2.5);
+  wackel.v *= exp(-3 * dt);
+  // Äste: gedämpfte Feder, unter Last leicht abgesenkt
+  for (const a of griffe) { const last = klettert && letzteK[a.i] === a.k ? a.s * .07 : 0; a.vw += (-170 * (a.w - last) - 6.5 * a.vw) * dt; a.w += a.vw * dt; }
+  // Schmuck: Zuwerfen, Aufpoppen, Pendeln
+  for (const o of schmuck) {
+    if (!o.da && !o.flug && o.hand < 0 && klettert && h > o.h) o.flug = { t: 0, x: pose.x - pose.f * 34, y: pose.y - 80 };
+    if (o.flug) { o.flug.t += dt / .55; if (o.flug.t >= 1) { o.vw = (o.x > o.flug.x ? 1 : -1) * 5; o.flug = null; o.da = true; o.pop = 1; if (Math.random() < .35) ton('glocke', -o.y / GIPFEL, .5); } }
+    if (o.da) { o.pop = min(1, o.pop + dt * 5); o.vw += (-46 * sin(o.w) - 1.25 * o.vw) * dt; o.w += o.vw * dt; }
+  }
+  for (const r of kette) if (!r.an && klettert && h > r.h - 10) { r.an = true; for (const b of r.B) b.t = zeit + .08 + abs(b.x - pose.x) / 760; }
+  sternHand = ge === 'stern' && pt / PHASEN[phase].d > .38;
+  glanz += ((phase >= 0 && phase >= 8 ? 1 : 0) - glanz) * (1 - exp(-3.2 * dt)); blitz = max(0, blitz - dt * 1.25);
+  if (ge === 'blitz' || ge === 'weit') { if (Math.random() < dt * 60) funke((Math.random() - .5) * 60, -GIPFEL - 30, .5); if (Math.random() < dt * 40) { const y = -GIPFEL * (.35 + Math.random() * .6); funke((Math.random() * 2 - 1) * halbeBreite(-y), y, .25); } }
+  else if (ge === 'ende' && Math.random() < dt * 5) funke((Math.random() - .5) * 40, -GIPFEL - 34, .22);
+  // Teilchen
+  for (const t of teilchen) { t.l -= dt; t.vy += (t.a ? 230 : 300) * dt; const b = exp(-(t.a ? 1.1 : 1.6) * dt); t.vx *= b; t.vy *= b; t.x += t.vx * dt; t.y += t.vy * dt; } teilchen = teilchen.filter(t => t.l > 0);
+  // Zopf und Mützenzipfel schwingen nach
+  const ax = (pose.x - vx0) / max(dt, .001), ay = (pose.y - vy0) / max(dt, .001);
+  zopfV += ((-60 * zopfW) - 6 * zopfV - ax * .1 + sin(zeit * 9) * abs(ay) * .008) * dt; zopfW = clamp(zopfW + zopfV * dt, -.7, .7);
+  // Kamera
+  const z = kameraZiel(), ra = { start: 6, anflug: 6, wurf: 3.4, zug: 4, weit: 2.3, ende: 2.6, rutsch: 5.5, stern: 4, pause: 4, blitz: 4 }[ge] || 5.2, q = 1 - exp(-ra * dt);
+  if (ge === 'anflug') { const e = EASE.inOut(clamp(pt / PHASEN[0].d)), A = ganzCam(), lz = Math.exp(lerp(Math.log(A.z), Math.log(.98), e)), u = (1 / A.z - 1 / lz) / (1 / A.z - 1 / .98); cam.z = lz; cam.x = lerp(A.x, -34, u); cam.y = lerp(A.y, -330, u); }
+  else { cam.x += (z.x - cam.x) * q; cam.y += (z.y - cam.y) * q; cam.z = Math.exp(lerp(Math.log(cam.z), Math.log(z.z), q)); }
+}
+const ganzCam = () => ({ x: 0, y: -(GIPFEL + 60) / 2 + 125, z: zZ() });
+
+/* =====================================================================
+   9  ZEICHNEN
+   ===================================================================== */
+const cv = $('buehne'), ctx = cv.getContext('2d', { alpha: false });
+let flocken = [];
+function zeichneSeilKurve(x0, y0, x1, y1, durch) {
+  const mx = (x0 + x1) / 2 + durch * .4, my = (y0 + y1) / 2 + durch, p = () => { g.beginPath(); g.moveTo(x0, y0); g.quadraticCurveTo(mx, my, x1, y1); };
+  g.lineCap = 'round'; p(); g.strokeStyle = TUSCHE; g.lineWidth = 6.4; g.stroke(); p(); g.strokeStyle = '#d9b173'; g.lineWidth = 3.4; g.stroke(); p(); g.lineCap = 'butt'; g.setLineDash([2.2, 4]); g.strokeStyle = '#8a5a34'; g.lineWidth = 3.4; g.stroke(); g.setLineDash([]); g.lineCap = 'round';
+}
+function zeichneSchmuck(art, x, y, w, m) { teil(art, x, y, w, 1, 0, false, m); }
+function zeichneKlaus() {
+  const p = pose, f = p.f, cl = cos(p.l), sl = sin(p.l), fxx = abs(fx) < .28 ? .28 * (fx < 0 ? -1 : 1) : fx;
+  const o = (x, y) => [p.x + x * fxx * cl - y * sl, p.y + x * fxx * sl + y * cl];
+  const sn = o(-3, -61), sf = o(10, -62), hn = o(-5, 2), hf = o(6, 1), hals = o(3, -73);
+  const an = ik(sn[0], sn[1], p.H[0][0], p.H[0][1], LAENGE.oa, LAENGE.ua, f * p.eb), af = ik(sf[0], sf[1], p.H[1][0], p.H[1][1], LAENGE.oa, LAENGE.ua, f);
+  const bn = ik(hn[0], hn[1], p.H[2][0], p.H[2][1], LAENGE.os, LAENGE.us, -f), bf = ik(hf[0], hf[1], p.H[3][0], p.H[3][1], LAENGE.os, LAENGE.us, -f);
+  const arm = (A, k, s, offen, fern) => { for (const q of [1, 2]) { teil(offen ? 'hand' : 'faust', k.hx, k.hy, k.w2, f, q, fern); teil('oberarm', s[0], s[1], k.w1, f, q, fern); teil('unterarm', k.ex, k.ey, k.w2, f, q, fern); } };
+  const bein = (k, s, fern, i) => { teil('stiefel', k.hx, k.hy, f * (-.06 + p.fuss[i]), f, 0, fern); for (const q of [1, 2]) { teil('unterschenkel', k.ex, k.ey, k.w2, f, q, fern); teil('oberschenkel', s[0], s[1], k.w1, f, q, fern); } };
+  bein(bf, hf, true, 1); arm(1, af, sf, p.off[1] > .5, true);
+  teil('rucksack', p.x, p.y, p.l, fxx, 0); bein(bn, hn, false, 0);
+  teil('rumpf', p.x, p.y, p.l, fxx, 0);
+  // Seil vor dem Rumpf
+  if (seil.da && seil.i >= 0 && seil.weg !== .001) {
+    const ring = o(17, -5), hk = hakenOrt(); g.globalAlpha = seil.weg ? clamp(seil.weg * 2) : 1; let zx = ring[0], zy = ring[1];
+    if (p.seilhand) { zeichneSeilKurve(zx, zy, p.H[0][0], p.H[0][1], 10); zx = p.H[0][0]; zy = p.H[0][1]; }
+    const straff = p.seilhand ? 2 + wackel.v * 7 * sin(zeit * 38) : 16 + 10 * sin(zeit * 6); zeichneSeilKurve(zx, zy, hk.x, hk.y, seil.t < 1 ? 40 * (1 - seil.t) : straff); teil('haken', hk.x, hk.y + 4, hk.w, 1); g.globalAlpha = 1;
+  } else if (phase < 1 || (phase === 1 && seil.i < 0)) {          // Haken vor dem Wurf in der Hand
+    const hx = an.hx, hy = an.hy, w = phase === 1 ? pt * 13 : sin(zeit * 2) * .15, hxx = hx + sin(w) * 34, hyy = hy + cos(w) * 34; zeichneSeilKurve(o(17, -5)[0], o(17, -5)[1], hx, hy, 26); zeichneSeilKurve(hx, hy, hxx, hyy, 0); teil('haken', hxx, hyy, PI - w, 1);
+  }
+  // Mützenzipfel als Kette (Verlet)
+  const kw = p.l * .55 + p.k, ck = cos(kw), sk = sin(kw), kp = (x, y) => [hals[0] + x * fxx * ck - y * sk, hals[1] + x * fxx * sk + y * ck];
+  const kinn = kp(3, 0); teil('zopf', kinn[0], kinn[1], p.l * .3 + zopfW + f * -.12, fxx, 0);
+  const a = kp(-3, -47), a2 = kp(9, -46);
+  schweif[0].x = a[0]; schweif[0].y = a[1];
+  if (schweifNeu) { schweifNeu = false; schweif.forEach((s, i) => { s.x = s.px = a[0] - f * i * 8; s.y = s.py = a[1] + i * 7; }); }
+  for (let i = 1; i < 4; i++) { const s = schweif[i], vx = clamp((s.x - s.px) * .86, -7, 7), vy = clamp((s.y - s.py) * .86, -7, 7); s.px = s.x; s.py = s.y; s.x += vx - f * .22; s.y += vy + .42; }
+  for (let n = 0; n < 3; n++) for (let i = 1; i < 4; i++) { const u = schweif[i - 1], s = schweif[i], dx = s.x - u.x, dy = s.y - u.y, d = hypot(dx, dy) || 1, l = 11; s.x = u.x + dx / d * l; s.y = u.y + dy / d * l; if (i === 1 && (s.x - a[0]) * f > -5) s.x = a[0] - f * 5; if ((s.x - a[0]) * f > -13 && i > 1) s.x = a[0] - f * 13; }
+  const W = [9, 7.5, 5.5, 3.5], li = [], re = []; for (let i = 0; i < 4; i++) { const u = schweif[max(0, i - 1)], s = schweif[min(3, i + 1)], dx = s.x - u.x, dy = s.y - u.y, d = hypot(dx, dy) || 1; li.push([schweif[i].x - dy / d * W[i], schweif[i].y + dx / d * W[i]]); re.unshift([schweif[i].x + dy / d * W[i], schweif[i].y - dx / d * W[i]]); }
+  const zi = () => { g.beginPath(); g.moveTo(a2[0], a2[1]); for (const q of [li, re]) for (let i = 0; i < 4; i++) { const n = q[min(3, i + 1)]; g.quadraticCurveTo(q[i][0], q[i][1], (q[i][0] + n[0]) / 2, (q[i][1] + n[1]) / 2); } g.closePath(); };
+  g.lineJoin = 'round'; zi(); g.strokeStyle = TUSCHE; g.lineWidth = 4.6; g.stroke(); g.fillStyle = F.rot.b; g.fill(); g.save(); g.clip(); g.translate(LICHT[0] * -5, LICHT[1] * -5); zi(); g.lineWidth = 7; g.strokeStyle = F.rot.s1; g.stroke(); g.restore();
+  teil('bommel', schweif[3].x, schweif[3].y, 0, 1);
+  teil('kopf_' + p.m, hals[0], hals[1], kw, fxx, 0);
+  if (sternHand) { const q = glatt(.36, .55, pt / PHASEN[phase].d); g.save(); g.translate(an.hx + 3 * q, an.hy - 16); g.rotate((1 - q) * 1.4); g.scale(lerp(.4, 1, q), lerp(.4, 1, q)); leuchte(0, 0, 60, .5, scheinWarm); teil('stern', 0, 0, 0, 1); g.restore(); }
+  arm(0, an, sn, p.off[0] > .5, false);
+  // Schmuck in der greifenden Hand
+  if (phase >= 0 && (PHASEN[phase].n === 'auf1' || PHASEN[phase].n === 'auf2')) for (let i = 0; i < 2; i++) { const c = lerpH() / HUB + PHASE[i], k = floor(c); if (c - k > HALT[i] - .04) { const s = schmuck.find(v => v.hand === i && v.k === k + 1); if (s && !s.da) zeichneSchmuck(s.art, i ? af.hx : an.hx, (i ? af.hy : an.hy) + 6, .35 * sin(zeit * 15), s.gr); } }
+}
+const lerpH = () => -temp.y - 5 * abs(sin(-temp.y / HUB * TAU));
+function hakenOrt() { const t = EASE.out(seil.t), a = seil.von, b = seil.nach; if (seil.t >= 1) return { x: b.x, y: b.y, w: PI }; return { x: lerp(a.x, b.x, t), y: lerp(a.y, b.y, t) - 60 * sin(PI * seil.t), w: PI + (1 - seil.t) * 9 }; }
+function leuchte(x, y, r, al, bild) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = al; g.drawImage(bild, x - r, y - r, r * 2, r * 2); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
+
+let aufl = 1, CS = 1, OX = 0;            // Auflösungsstufe, Pixel je Einheit auf der Leinwand
+function zeichne() {
+  g = ctx; const z = cam.z, hw = VW / 2 / z, hh = VH / 2 / z, L0 = cam.x - hw - 60, L1 = cam.x + hw + 60, O0 = cam.y - hh - 60, O1 = cam.y + hh + 60;
+  g.setTransform(CS, 0, 0, CS, 0, 0); g.drawImage(himmel, 0, 0, VW, VH);
+  const hoch = max(0, -(cam.y + hh) + 40), zs = 1 + (z - zZ()) * .1;
+  g.drawImage(mondBild, VW * .2 - 130 - cam.x * .02, 236 - 130 + hoch * .02, 260, 260);
+  for (const e of ebenen) { const w = e.w * zs, y = e.y + hoch * e.p * .9 - (zs - 1) * 60; if (y < VH) g.drawImage(e.cv, (VW - w) / 2 - clamp(cam.x * e.p, -60, 60), y, w, e.h * zs); }
+  // Weltkoordinaten
+  g.setTransform(CS * z, 0, 0, CS * z, (VW / 2 - cam.x * z) * CS, (VH / 2 - cam.y * z) * CS);
+  zeichneBoden(L0, L1, O1, false);
+  if (O1 > -80) { g.fillStyle = 'rgba(28,44,92,.45)'; g.beginPath(); g.ellipse(120, 32, 460, 26, 0, 0, TAU); g.fill(); }
+  if (hw + abs(cam.x) < hiHalb && z > .5) { for (const k of kacheln) if (k.y < O1 && k.y + k.h > O0) g.drawImage(k.cv, -hiHalb, k.y, k.w, k.h); }
+  else g.drawImage(klein, BAUM.x0, BAUM.y0, -BAUM.x0 * 2, BAUM.h);
+  // Kabel, federnde Äste, Schmuck, Lichter
+  for (const r of kette) if (r.an && -r.h - 90 < O1 && -r.h + 150 > O0) { const p = () => { g.beginPath(); let auf = true; for (const b of r.B) { if (b.t >= 0 && b.t < zeit) { auf ? g.moveTo(b.x, b.y) : g.lineTo(b.x, b.y); auf = false; } else auf = true; } }; p(); g.strokeStyle = TUSCHE; g.lineWidth = 4; g.stroke(); p(); g.strokeStyle = '#3d6b4e'; g.lineWidth = 1.5; g.stroke(); }
+  for (const a of griffe) if (a.y - 90 < O1 && a.y + 190 > O0) zeichneAst(g, a.wi, a.s, a.v, a.x, a.y, a.m, a.w);
+  if (glanz > .01) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = glanz * (.86 + .05 * sin(zeit * 2.1)); g.drawImage(leucht, BAUM.x0, BAUM.y0, -BAUM.x0 * 2, BAUM.h); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
+  for (const r of kette) if (r.an && -r.h - 90 < O1 && -r.h + 150 > O0) for (const b of r.B) {
+    const t = zeit - b.t; if (b.t < 0 || t < 0 || b.x < L0 || b.x > L1) continue; const auf = t < .3 ? 1.6 - 2 * t : 1, f = (.8 + .2 * sin(zeit * 3 + b.ph)) * auf;
+    g.drawImage(b.rot ? birneRot : birneGelb, b.x - 8, b.y - 4, 16, 20);
+    leuchte(b.x, b.y + 6, 46 + glanz * 18, min(1, .62 * f), b.rot ? scheinRot : scheinWarm);
+  }
+  for (const o of schmuck) { if (o.y - 40 > O1 || o.y + 70 < O0) continue; if (o.da) { const e = o.pop; zeichneSchmuck(o.art, o.x, o.y, o.w, o.gr * (e < 1 ? .6 + .4 * EASE.out(e) + .25 * sin(PI * e) : 1)); } }
+  if (sternDa) { const p = 1 + .05 * sin(zeit * 3); if (glanz > .02) { leuchte(0, -GIPFEL - 34, 250 * p, glanz * .8, scheinWarm); strahlen(glanz); } else leuchte(0, -GIPFEL - 34, 70, .5, scheinWarm); teil('stern', 0, -GIPFEL - 34, .04 * sin(zeit * 1.7), 1); }
+  for (const o of schmuck) if (o.flug) { const t = o.flug.t, m = .6 + .4 * t; zeichneSchmuck(o.art, lerp(o.flug.x, o.x, t), lerp(o.flug.y, o.y, t) - 90 * sin(PI * t), t * TAU * (o.x > o.flug.x ? 1 : -1), o.gr * m); }
+  zeichneSchneewehe(O1); zeichneKlaus();
+  zeichneBoden(L0, L1, O1, true);
+  // Schneebrocken und Funken
+  for (const t of teilchen) if (!t.a) { g.globalAlpha = min(1, t.l * 2); g.fillStyle = TUSCHE; g.beginPath(); g.arc(t.x + .4, t.y + .5, t.r + 1, 0, TAU); g.fill(); g.fillStyle = '#eaf2ff'; g.beginPath(); g.arc(t.x, t.y, t.r, 0, TAU); g.fill(); }
+  g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; const fz = max(1, .55 / z); for (const t of teilchen) if (t.a) { g.globalAlpha = clamp(t.l / t.d * 1.6); g.strokeStyle = t.r > 2.6 ? '#fff3c4' : '#ffb84d'; g.lineWidth = t.r * fz; g.beginPath(); g.moveTo(t.x, t.y); g.lineTo(t.x - t.vx * .045 * fz, t.y - t.vy * .045 * fz); g.stroke(); } g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
+  // Schneeflocken im Bildraum
+  g.setTransform(CS, 0, 0, CS, 0, 0); const H = VH + 20;
+  for (let e = 0; e < 3; e++) { g.beginPath(); g.fillStyle = ['rgba(190,212,245,.6)', 'rgba(225,236,255,.8)', '#ffffff'][e]; for (const f of flocken) if (f.e === e) { const y = (((f.y + zeit * f.v - cam.y * (.12 + e * .2)) % H) + H) % H - 10, x = (((f.x + sin(zeit * f.s + f.y) * 14 - cam.x * .2) % (VW + 20)) + VW + 20) % (VW + 20) - 10; g.moveTo(x + f.r, y); g.arc(x, y, f.r, 0, TAU); } g.fill(); }
+  if (blitz > 0) { g.globalAlpha = .82 * blitz * blitz; g.fillStyle = '#fff1c9'; g.fillRect(0, 0, VW, VH); g.globalAlpha = 1; }
+}
+function strahlen(al) { g.save(); g.translate(0, -GIPFEL - 34); g.rotate(zeit * .07); g.globalCompositeOperation = 'lighter'; const v = g.createRadialGradient(0, 0, 30, 0, 0, 330); v.addColorStop(0, `rgba(255,214,130,${.42 * al})`); v.addColorStop(1, 'rgba(255,190,90,0)'); g.fillStyle = v; for (let i = 0; i < 12; i++) { const a = i / 12 * TAU, l = i % 2 ? 210 : 330, w = i % 2 ? .035 : .06; g.beginPath(); g.moveTo(cos(a) * 30, sin(a) * 30); g.lineTo(cos(a - w) * l, sin(a - w) * l); g.lineTo(cos(a + w) * l, sin(a + w) * l); g.fill(); } g.restore(); }
+
+/* =====================================================================
+   10  TON – leise Glöckchen, vollständig synthetisch
+   ===================================================================== */
+let ac = null, summe = null, stumm = false;
+function tonStart() { try { if (!ac) { ac = new (window.AudioContext || window.webkitAudioContext)(); summe = ac.createGain(); summe.gain.value = stumm ? 0 : .22; summe.connect(ac.destination); } if (ac.state === 'suspended') ac.resume(); } catch (e) { ac = null; } }
+function glocke(f, v, w = 0, d = 1.6) {
+  const t = ac.currentTime + w; for (const [q, a, l] of [[1, 1, 1], [2.76, .42, .6], [5.4, .2, .32], [8.9, .08, .18]]) { if (f * q > 16000) continue;
+    const o = ac.createOscillator(), n = ac.createGain(); o.frequency.value = f * q; n.gain.setValueAtTime(0, t); n.gain.linearRampToValueAtTime(v * a * .3, t + .004); n.gain.exponentialRampToValueAtTime(.0001, t + d * l); o.connect(n).connect(summe); o.start(t); o.stop(t + d * l + .05); } }
+const LEITER = [523.25, 587.33, 659.25, 783.99, 880, 1046.5, 1174.7, 1318.5, 1568, 1760];
+function ton(art, hoehe = .5, v = 1) {
+  if (!ac || stumm || ac.state === 'closed') return;
+  if (art === 'glocke') glocke(LEITER[clamp(floor(hoehe * 7 + Math.random() * 3), 0, 9)], .8 * v);
+  else if (art === 'haken') { glocke(2100, .35, 0, .25); glocke(2950, .2, .03, .2); }
+  else if (art === 'wurf' || art === 'rutsch') { const o = ac.createOscillator(), n = ac.createGain(), t = ac.currentTime, r = art === 'rutsch'; o.type = 'sine'; o.frequency.setValueAtTime(r ? 900 : 360, t); o.frequency.exponentialRampToValueAtTime(r ? 260 : 820, t + (r ? .5 : .25)); n.gain.setValueAtTime(0, t); n.gain.linearRampToValueAtTime(.12, t + .04); n.gain.exponentialRampToValueAtTime(.0001, t + (r ? .55 : .3)); o.connect(n).connect(summe); o.start(t); o.stop(t + .6); }
+  else if (art === 'stern') { glocke(1568, .7); glocke(2093, .5, .09); }
+  else if (art === 'finale') [523.25, 659.25, 783.99, 1046.5, 1318.5, 1568, 2093].forEach((f, i) => glocke(f, .9, i * .085, 3.2));
+}
+
+/* =====================================================================
+   11  AUFBAU UND SCHLEIFE
+   ===================================================================== */
+let bereit = false, breite = 0, hoehe = 0, letzte = 0, langsam = 0;
+function schein(f) { const c = leinwand(128, 128), k = c.getContext('2d'), v = k.createRadialGradient(64, 64, 0, 64, 64, 64); f.forEach(([p, q]) => v.addColorStop(p, q)); k.fillStyle = v; k.fillRect(0, 0, 128, 128); return c; }
+function messe() {
+  breite = innerWidth; hoehe = innerHeight; const d = min(2, devicePixelRatio || 1) * aufl; cv.width = Math.round(breite * d); cv.height = Math.round(hoehe * d); CS = cv.height / VH; VW = breite / hoehe * VH;
+  const r = zufall(12); flocken = []; for (let i = 0; i < clamp(VW * .22, 70, 190); i++) { const e = i % 5 === 0 ? 2 : i % 2; flocken.push({ x: r() * (VW + 20), y: r() * VH, e, v: 26 + e * 26 + r() * 16, s: .5 + r(), r: 1 + e * .8 + r() * .8 }); }
+}
+const pause = () => new Promise(r => setTimeout(r, 0));
+let bauNr = 0;
+async function baue() {                  // alles Statische vorrendern, in Häppchen
+  const nr = ++bauNr; messe(); S = min(2.4, hoehe * min(2, devicePixelRatio || 1) / VH); BK = S * 1.55; R = min(2.2, S); cache.clear();
+  hiHalb = min(560, max(330, VW / 2 + 70));
+  scheinWarm = schein([[0, 'rgba(255,214,130,.85)'], [.18, 'rgba(255,178,84,.42)'], [.5, 'rgba(255,140,50,.13)'], [1, 'rgba(255,120,40,0)']]);
+  scheinRot = schein([[0, 'rgba(255,170,100,.85)'], [.18, 'rgba(255,110,60,.42)'], [.5, 'rgba(255,80,40,.13)'], [1, 'rgba(255,60,30,0)']]);
+  birneGelb = baueBirne('#ffe39a'); birneRot = baueBirne('#ff9d5c'); baueHimmel(); await pause(); const neu = []; for (const i of [0, 1]) { neu.push(baueBerge(i)); await pause(); } neu.push(baueWald()); ebenen = neu; await pause();
+  const an = WINKEL.map(() => [[], []]); for (let w = 0; w < WINKEL.length; w++) { for (const s of [0, 1]) for (const v of [0, 1]) an[w][s][v] = baueAst(w, s ? 1 : -1, v); if (w < 2) for (const s of [0, 1]) an[w][s][2] = baueAst(w, s ? 1 : -1, 2); await pause(); if (nr !== bauNr) return; } aeste = an;
+  const KN = 5, kh = BAUM.h / KN, nk = []; for (let i = 0; i < KN; i++) { const y = BAUM.y0 + i * kh, c = leinwand(hiHalb * 2 * R, (kh + 1) * R), k = c.getContext('2d'); k.scale(R, R); k.translate(hiHalb, -y); zeichneBaum(k, y, y + kh + 1); nk.push({ cv: c, y, w: c.width / R, h: c.height / R }); await pause(); if (nr !== bauNr) return; } kacheln = nk;
+  // verkleinerte Gesamtansicht (scharf beim Herauszoomen) und Lichtebene
+  const q = R * .5, voll = (b) => { const c = leinwand(-BAUM.x0 * 2 * b, BAUM.h * b), k = c.getContext('2d'); k.scale(b, b); k.translate(-BAUM.x0, -BAUM.y0); return [c, k]; };
+  { const [c, k] = voll(q); zeichneBaum(k, BAUM.y0, 60); klein = c; } await pause();
+  { const b = q * .6, [c, k] = voll(b); k.imageSmoothingQuality = 'high'; k.drawImage(klein, BAUM.x0, BAUM.y0, -BAUM.x0 * 2, BAUM.h); k.globalCompositeOperation = 'multiply'; k.fillStyle = '#9a5a22'; k.fillRect(BAUM.x0, BAUM.y0, 1200, BAUM.h); k.globalCompositeOperation = 'lighter';
+    for (const r of kette) for (const p of r.B) { k.globalAlpha = .34; k.drawImage(p.rot ? scheinRot : scheinWarm, p.x - 105, p.y - 95, 210, 210); } k.globalAlpha = 1; k.drawImage(scheinWarm, -260, -GIPFEL - 290, 520, 520);
+    k.globalCompositeOperation = 'destination-in'; k.drawImage(klein, BAUM.x0, BAUM.y0, -BAUM.x0 * 2, BAUM.h); leucht = c; } await pause();
+  // Figurenteile vorwärmen
+  for (const n in TEILE) { backe(n, false, -1); if (/arm|schenkel|faust|stiefel|hand/.test(n)) { for (let s = 0; s < STUFEN; s++) { backe(n, false, s); backe(n, true, s); } await pause(); if (nr !== bauNr) return; } else if (/kugel|stroh|haken|stern/.test(n)) { for (let s = 0; s < STUFEN; s++) backe(n, false, s); await pause(); if (nr !== bauNr) return; } else { for (const f of [1, -1]) for (let w = -.9; w <= .9; w += .3) backe(n, false, lichtStufe(w, f)); await pause(); if (nr !== bauNr) return; } }
+  bereit = true; cv.classList.add('da');
+}
+function bild(t) {
+  requestAnimationFrame(bild); if (!bereit) { letzte = t; return; }
+  let dt = (t - letzte) / 1000; letzte = t; if (dt <= 0) return;
+  // Auflösung senken, falls das Gerät 60 Bilder nicht hält
+  if (dt < .2) { langsam = langsam * .97 + (dt > .0215 ? 1 : 0) * .03; if (langsam > .6 && aufl > .75) { aufl -= .15; langsam = 0; messe(); } }
+  dt = min(dt, .05); const n = ceil(dt / .0175); for (let i = 0; i < n; i++) schritt(dt / n); zeichne();
+}
+function zuruecksetzen() {
+  phase = -1; pt = 0; glanz = blitz = 0; sternDa = sternHand = karteOffen = false; misch = 1; teilchen = []; Object.assign(seil, { von: null, nach: null, t: 1, da: false, i: -1, weg: 0 });
+  for (const a of griffe) a.w = a.vw = 0; for (const o of schmuck) { o.da = false; o.flug = null; o.w = o.vw = o.pop = 0; } for (const r of kette) { r.an = false; for (const b of r.B) b.t = -1; }
+  berechnePose(temp, false); Object.assign(pose, temp, { H: temp.H.map(p => p.slice()), fuss: temp.fuss.slice() }); fx = 1; schweifNeu = true; Object.assign(cam, ganzCam());
+}
+function insFinale() {                   // Endzustand ohne Animation herstellen
+  if (phase >= PHASEN.length - 1) return; seil.weg = .001; seil.da = false; sternDa = true; glanz = 1; blitz = 0; teilchen = []; allesAn(); for (const o of schmuck) { o.w = o.vw = 0; o.pop = 1; } for (const r of kette) for (const b of r.B) b.t = zeit;
+  wechsel(PHASEN.length - 1); misch = 1; berechnePose(temp, false); Object.assign(pose, temp, { H: temp.H.map(p => p.slice()), fuss: temp.fuss.slice() }); fx = 1; schweifNeu = true;
+}
+function standbild() { insFinale(); zeit += .5; berechnePose(temp, false); Object.assign(pose, temp, { H: temp.H.map(p => p.slice()) }); Object.assign(cam, kameraZiel()); zeichne(); schweifNeu = true; zeichne(); }
+
+/* =====================================================================
+   12  OBERFLÄCHE, NAME UND TEILEN
+   ===================================================================== */
+function saeubere(s) {                   // Eingabe ist nicht vertrauenswürdig: nur sichtbarer Text, max. 30 Zeichen
+  const t = Array.from(String(s || '').slice(0, 400)).filter(z => !/^[\ud800-\udfff]$/.test(z)).join('').normalize('NFC')
+    .replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g, ' ')                                       // Steuerzeichen, Umbrüche
+    .replace(/[\u00ad\u061c\u115f\u1160\u180e\u200b\u200e\u200f\u202a-\u202e\u2060-\u206f\u2800\u3164\ufeff\uffa0\ufff9-\ufffd]/g, '')  // unsichtbar, Schreibrichtung, Ersatzzeichen
+    .replace(/(\p{M}{3})\p{M}+/gu, '$1').replace(/\s+/g, ' ').trim();                                // gestapelte Akzente begrenzen
+  let r = ''; for (const z of t) { if ((r + z).length > 30) break; r += z; }
+  r = r.replace(/[\s\u200c\u200d]+$/, ''); return /[\p{L}\p{N}\p{S}]/u.test(r) ? r : '';
+}
+// Auch ! ' ( ) * . kodieren: Messenger schneiden solche Zeichen am Linkende sonst ab
+const kodiere = s => encodeURIComponent(s).replace(/[!'()*.]/g, z => '%' + z.charCodeAt(0).toString(16).toUpperCase());
+const NAME = saeubere(new URLSearchParams(location.search).get('von')) || 'Jemand';
+$('titel').textContent = NAME + ' hat etwas für dich vorbereitet';
+$('unterschrift').textContent = NAME;
+document.title = NAME + ' hat etwas für dich vorbereitet';
+
+function starte() {
+  if (phase >= 0 || ruhig && !erzwungen) return; tonStart(); $('start').classList.add('weg'); setTimeout(() => { $('start').hidden = true; }, ruhig ? 0 : 520);
+  $('ueberspringen').hidden = false; $('ton').hidden = false; $('ueberspringen').focus({ preventScroll: true });
+  if (bereit) wechsel(0); else { const w = setInterval(() => { if (bereit) { clearInterval(w); if (phase < 0) wechsel(0); } }, 40); }
+}
+function zeigeKarte() { karteOffen = false; $('ueberspringen').hidden = true; clearTimeout(zeigeKarte.t); const auf = () => { if (phase < PHASEN.length - 1) return; karteOffen = true; $('rolle').hidden = false; $('rolle').scrollTop = 0; $('gruss').focus({ preventScroll: true }); }; if (sofort) auf(); else zeigeKarte.t = setTimeout(auf, 700); }
+let sofort = false, erzwungen = false;
+function ueberspringe() { if (phase < 0 || phase >= PHASEN.length - 1) return; sofort = true; insFinale(); sofort = false; }
+$('start').addEventListener('click', starte);
+$('ueberspringen').addEventListener('click', ueberspringe);
+addEventListener('keydown', e => { if (e.key === 'Escape') ueberspringe(); });
+$('ton').addEventListener('click', () => { stumm = !stumm; if (ac) summe.gain.setTargetAtTime(stumm ? 0 : .22, ac.currentTime, .02); $('ton').setAttribute('aria-pressed', String(stumm)); $('wellen').toggleAttribute('hidden', stumm); $('stumm').toggleAttribute('hidden', !stumm); });
+$('nochmal').addEventListener('click', () => { clearTimeout(zeigeKarte.t); $('rolle').hidden = true; const lief = ruhig && !erzwungen; erzwungen = true; zuruecksetzen(); if (lief) { letzte = performance.now(); requestAnimationFrame(bild); } $('meldung').textContent = ''; starte(); });
+document.addEventListener('visibilitychange', () => { if (!ac) return; document.hidden ? ac.suspend() : ac.resume(); });
+
+const TEXT = n => n + ' hat etwas für dich vorbereitet. Schau mal:';
+let meinLink = '', meinName = '';
+$('name').addEventListener('input', () => { $('fehler').hidden = true; $('name').removeAttribute('aria-invalid'); });
+$('formular').addEventListener('submit', e => {
+  e.preventDefault(); meinName = saeubere($('name').value);
+  if (!meinName) { $('teilen').hidden = true; $('meldung').textContent = ''; $('fehler').hidden = false; $('name').setAttribute('aria-invalid', 'true'); $('name').focus(); return; }
+  meinLink = location.href.split(/[?#]/)[0] + '?von=' + kodiere(meinName);
+  $('link').value = meinLink; $('whatsapp').href = 'https://wa.me/?text=' + encodeURIComponent(TEXT(meinName) + ' ' + meinLink);
+  const kann = typeof navigator.share === 'function'; ersatz(!kann); $('teilen').hidden = false; $('meldung').textContent = 'Dein Gruß ist fertig, ' + meinName + '.';
+  const ziel = kann ? $('senden') : $('whatsapp'); ziel.focus({ preventScroll: true }); $('teilen').scrollIntoView({ block: 'center', behavior: ruhig ? 'auto' : 'smooth' });
+});
+function ersatz(an) { $('senden').hidden = an; $('whatsapp').hidden = !an; $('kopieren').hidden = !an; }
+$('senden').addEventListener('click', async () => {
+  try { await navigator.share({ title: 'Ein Weihnachtsgruß für dich', text: TEXT(meinName), url: meinLink }); $('meldung').textContent = 'Dein Gruß ist unterwegs.'; }
+  catch (e) { if (e && e.name === 'AbortError') return; ersatz(true); $('meldung').textContent = 'Teilen klappt hier nicht. Nutze WhatsApp oder kopiere den Link.'; }
+});
+$('kopieren').addEventListener('click', async () => {
+  let ok = false; try { await navigator.clipboard.writeText(meinLink); ok = true; } catch (e) { const l = $('link'); l.focus(); l.select(); l.setSelectionRange(0, l.value.length); try { ok = document.execCommand('copy'); } catch (f) { ok = false; } $('kopieren').focus({ preventScroll: true }); }
+  $('meldung').textContent = ok ? 'Link kopiert.' : 'Kopieren klappt hier nicht. Halte den Link oben gedrückt, um ihn zu kopieren.';
+});
+$('link').addEventListener('focus', () => $('link').select());
+
+/* Größenwechsel: kleine Höhenänderungen (Adressleiste, Tastatur) nur skalieren, sonst neu vorrendern */
+let rz = 0, basisB = innerWidth, basisH = innerHeight;
+addEventListener('resize', () => { clearTimeout(rz); rz = setTimeout(async () => {
+  if (innerWidth === basisB && document.activeElement && document.activeElement.tagName === 'INPUT') return;
+  if (innerWidth === breite && innerHeight === hoehe) return;
+  if (innerWidth === basisB && abs(innerHeight - basisH) < basisH * .2) messe(); else { basisB = innerWidth; basisH = innerHeight; bereit = false; await baue(); }
+  if (ruhig && !erzwungen && bereit) standbild();
+}, 180); });
+
+(async () => {
+  zuruecksetzen();
+  if (ruhig) { $('start').hidden = true; sofort = true; $('nochmal').textContent = 'Animation trotzdem abspielen'; await baue(); standbild(); sofort = false; }
+  else { await baue(); Object.assign(cam, ganzCam()); requestAnimationFrame(t => { letzte = t; bild(t); }); }
+})();
+})();
+</script>
+</body>
+</html>
