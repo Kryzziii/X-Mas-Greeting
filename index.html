@@ -10,7 +10,7 @@
 <!-- Es darf nur genau dieses Script und dieses Stylesheet laufen, nichts wird nachgeladen.
      Wer Script oder CSS ändert, muss die beiden sha256-Werte erneuern (die Browserkonsole nennt den neuen Wert).
      Texte im HTML lassen sich ohne Weiteres ändern. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-kA1VmQJJDK/chPCU8jUJbaXb1p9HaOisZligLpa98YU='; style-src 'sha256-zhv7d/OHYoQJBo6CsHwIDOdfgjLjmur94zcixQZBjUE='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5aZuHC2dD6wSOyIaFL3UjqmEweKp3rWiCPj/RHr/v00='; style-src 'sha256-zhv7d/OHYoQJBo6CsHwIDOdfgjLjmur94zcixQZBjUE='; base-uri 'none'; form-action 'none'">
 <title>E Chrëschtgrouss fir dech</title>
 <style>
 :root{
@@ -186,19 +186,6 @@ function strich(c, x0, y0, cx, cy, x1, y1, w, farbe = TUSCHE) {
   }
   c.beginPath(); for (const p of L.concat(R)) c.lineTo(p[0], p[1]); c.fillStyle = farbe; c.fill();
 }
-// Wolliger Umriss aus einem Polygon (im Uhrzeigersinn)
-function wolle(pts, s, amp = .5) {
-  const P = new Path2D(); P.moveTo(pts[0][0], pts[0][1]);
-  pts.forEach((a, i) => {
-    const b = pts[(i + 1) % pts.length], l = hypot(b[0] - a[0], b[1] - a[1]), n = max(1, Math.round(l / s));
-    const nx = (b[1] - a[1]) / l, ny = -(b[0] - a[0]) / l;
-    for (let k = 1; k <= n; k++) {
-      const m = (k - .5) / n, e = k / n, h = l / n * amp * (k % 2 ? 1.15 : .85) * 2;
-      P.quadraticCurveTo(lerp(a[0], b[0], m) + nx * h, lerp(a[1], b[1], m) + ny * h, lerp(a[0], b[0], e), lerp(a[1], b[1], e));
-    }
-  });
-  P.closePath(); return P;
-}
 // Volle Zellschattierung: 4 Tonstufen, Raster im Übergang, kaltes und warmes Kantenlicht
 function zelle(c, P, f, w, L, box, o = {}) {
   c.fillStyle = f.b; c.fill(P);
@@ -215,7 +202,7 @@ function zelle(c, P, f, w, L, box, o = {}) {
 }
 
 /* =====================================================================
-   3  FIGUR „RAUHNACHT-RUDI“ – Einzelteile, Ursprung jeweils im Gelenk,
+   3  SCHMUCK UND STERN – Einzelteile, Ursprung jeweils im Gelenk,
       Knochen zeigt nach +y, Blickrichtung nach +x
    ===================================================================== */
 const F = {
@@ -239,75 +226,9 @@ const F = {
 };
 const FERN = {}; for (const k in F) { FERN[k] = {}; for (const j in F[k]) FERN[k][j] = mische(F[k][j], '#0b1433', .34); }
 
-function rohr(w0, w1, l, vorn = 0, hinten = 0) {       // Gliedmaße mit Muskel-/Stoffbauch
-  const P = new Path2D(), a = w0 / 2, b = w1 / 2;
-  P.arc(0, 0, a, PI, 0); P.bezierCurveTo(a + vorn, l * .3, b + vorn * .6, l * .65, b, l);
-  P.arc(0, l, b, 0, PI); P.bezierCurveTo(-b - hinten * .6, l * .65, -a - hinten, l * .3, -a, 0); P.closePath(); return P;
-}
 function pfad(d) { return new Path2D(d); }
 function kreis(x, y, r, ry = r, rot = 0) { const P = new Path2D(); P.ellipse(x, y, r, ry, rot, 0, TAU); return P; }
-function naht(c, d, farbe = '#f4e3bd') { c.save(); c.setLineDash([2.6, 2.4]); c.lineCap = 'butt'; c.strokeStyle = farbe; c.lineWidth = 1.1; c.stroke(pfad(d)); c.restore(); }
-function karo(c, x0, y0, x1, y1) {                     // Webkaro der Hose
-  c.save(); c.globalAlpha = .55; c.fillStyle = '#26323c'; for (let x = x0; x < x1; x += 11) c.fillRect(x, y0, 4, y1 - y0); for (let y = y0; y < y1; y += 11) c.fillRect(x0, y, x1 - x0, 4);
-  c.globalAlpha = .85; c.fillStyle = '#e0ab45'; for (let x = x0 + 7; x < x1; x += 11) c.fillRect(x, y0, 1.1, y1 - y0); for (let y = y0 + 7; y < y1; y += 11) c.fillRect(x0, y, x1 - x0, 1.1);
-  c.fillStyle = '#c0533c'; for (let x = x0 + 1.500; x < x1; x += 11) c.fillRect(x, y0, .9, y1 - y0); c.restore();
-}
-const locken = (c, L) => { for (const [x, y] of L) { strich(c, x - 3, y, x, y - 4, x + 3, y, 1.1, '#a08c7c'); strich(c, x + 3, y, x + 2, y + 3, x - 1, y + 2, .9, '#a08c7c'); } };
-// Flicken auf dem Mantel; k = Umriss, an dem er abgeschnitten wird
-const flicken = (d, k, f = 'senf', st = d) => ({ P: pfad(d), k, f, w: 13, flick: 1, d: c => { naht(c, st, f === 'senf' ? '#5b2a55' : '#f3c765'); } });
-const schatten = (P, w) => ({ P, ueber: 1, w });
-
-// Stück: P Pfad, f Farbname, w Schattenbreite, ns ohne Innenkontur, d Detailzeichner
-const RUMPF = pfad('M-31-56C-29-75-12-80 4-79 23-79 33-70 34-55 36-42 44-30 43-13 42-2 37 6 30 9L-26 9C-32 0-33-12-32-27-33-40-33-49-31-56Z');
-const SCHOSSH = pfad('M-28-7L12-7C14 14 14 32 10 45L-37 43C-37 25-32 8-28-7Z'), SCHOSSV = pfad('M-12-7L39-7C43 9 46 27 45 43L-5 47C-10 30-12 12-12-7Z');
-const OARM = rohr(31, 25, 40, 2, 3), UARM = rohr(25, 21, 36, 2, 3);
 const TEILE = {
-  oberarm: { box: [-21, -20, 21, 57], st: () => [
-    { P: OARM, f: 'violett', w: 27, ns: 1, d: c => { strich(c, -14, 26, -3, 33, 11, 29, 2); strich(c, -14, 33, -4, 40, 8, 37, 1.6); for (let i = 0; i < 6; i++) strich(c, 13 - i * .5, 4 + i * 3.4, 9, 6 + i * 3.4, 5, 10 + i * 3.4, .9); } },
-    flicken('M-17-4L4-7 7 13-15 16Z', OARM, 'senf', 'M-15-1L2-4 4 10.500-13 13'), schatten(OARM, 27)] },
-  unterarm: { box: [-19, -17, 19, 52], st: () => [
-    { P: UARM, f: 'senf', w: 23, ns: 1, d: c => { strich(c, -12, 4, -3, 11, 9, 6, 1.9); strich(c, -12, 11, -4, 16, 5, 13, 1.4); } },
-    flicken('M-3 8L13 5 12 20-2 22Z', UARM, 'violett', 'M-1 10L12 8 11 18-0 20Z'), schatten(UARM, 23),
-    { P: wolle([[-13, 25], [13, 25], [13.5, 38], [-13.5, 38]], 6, .32), f: 'schaf', w: 14, d: c => locken(c, [[-7, 31], [0, 33], [7, 30]]) }] },
-  faust: { box: [-18, -10, 21, 33], q: 1.42, st: () => [
-    { P: pfad('M-6.500-2 6.500-2C10 2 10 8 9 13 8 19-4 20-7 15-9 10-8.500 2-6.500-2Z'), f: 'haut', w: 13, d: c => { strich(c, -7, 12, 0, 9.500, 9, 11, 1.4); for (const x of [-3, .8, 4.6]) strich(c, x, 11, x + .6, 14, x - .2, 18, 1.1); for (const x of [-4, -.5, 3]) strich(c, x, 5, x + .8, 7, x + .4, 9, .7, '#824a42'); } },
-    { P: pfad('M5 1C11 2 13 7 11 11 9 13 6 11 5.500 7Z'), f: 'haut', w: 7 }] },
-  hand: { box: [-20, -10, 26, 42], q: 1.42, st: () => [
-    { P: pfad('M-6-2 6-2C8 3 9 7 9 11L9.500 21C9 24 5.800 24 5.600 21L4.800 14 4 25C3.500 28 0 28 0 25L-.500 14-2.500 24C-3.500 26.500-6.500 25.500-6 22.500L-5 13-7.500 19C-9 21-11.500 19.500-10.500 17L-7.500 9C-8 5-7.500 1-6-2Z'), f: 'haut', w: 11, d: c => { strich(c, -5, 9, 0, 11.500, 7, 9, 1); strich(c, 1, 3, 3, 6, 2, 10, .8, '#824a42'); for (const [x, y] of [[7.400, 18], [2, 21], [-4, 19]]) strich(c, x - 1.500, y, x, y + .8, x + 1.500, y, .7, '#824a42'); } },
-    { P: pfad('M7 2C11 3 15 7 16 11 15 14 12 13 10.500 11L7 9Z'), f: 'haut', w: 6 }] },
-  oberschenkel: { box: [-23, -22, 23, 60], st: () => { const P = rohr(35, 28, 42, 3, 2); return [{ P, f: 'karo', w: 27, ns: 1, d: c => { karo(c, -24, -22, 24, 60); strich(c, -12, 30, 0, 38, 12, 33, 2); strich(c, -12, 38, 0, 45, 11, 41, 1.6); } }, schatten(P, 27)]; } },
-  unterschenkel: { box: [-20, -18, 20, 61], st: () => { const P = rohr(27, 21, 43, 1, 5); return [{ P, f: 'karo', w: 23, ns: 1, d: c => { karo(c, -24, -18, 24, 54); strich(c, -12, 2, 0, 9, 12, 4, 1.9); } }, schatten(P, 23),
-    { P: pfad('M-13.500 25C-5 29 5 29 13 25L12.500 48-12 48Z'), f: 'leder', w: 20, d: c => { strich(c, -12, 35, -2, 40, 11, 36, 1.8); strich(c, -11, 41, 0, 45, 11, 42, 1.4); } },
-    { P: pfad('M-15.500 21C-5 25 5 25 15 21L15 29C5 33-5 33-15.500 29Z'), f: 'leder', w: 8, d: c => naht(c, 'M-15 25.500C-5 29.500 5 29.500 15 25.500') }]; } },
-  stiefel: { box: [-18, -28, 54, 16], st: () => [
-    { P: pfad('M-12-10L12-10C14-2 22 0 30-1 38-2 41-8 39-14 38-18 33-17 34-13 28-16 32-25 40-23 50-20 50-4 42 5 38 10 30 12 20 12L-12 12C-15 5-13-3-12-10Z'), f: 'leder', w: 19, d: c => { strich(c, 10, -4, 15, 1, 22, 2, 1.7); strich(c, 8, 1, 14, 5, 21, 5, 1.3); strich(c, 30, 2, 38, 0, 43, -9, 1.2); c.fillStyle = '#2a1a20'; c.fillRect(-16, 8.500, 58, 4); } },
-    { P: pfad('M-13-4C-4 0 6-1 13-6L16 0C8 6-3 6-14 2Z'), f: 'senf', w: 6 }, { P: pfad('M4-6L12-8 14 2 6 4Z'), f: 'messing', w: 7 }] },
-  sack: { box: [-90, -100, 0, 24], st: () => { const P = pfad('M-16-70C-25-80-37-83-46-76-68-66-87-42-83-14-79 10-46 18-22 9-8-4-9-40-16-70Z'); return [
-    { P: kreis(-40, -86, 8), f: 'eis', w: 13 }, { P: kreis(-22, -87, 9), f: 'gold', w: 14 },
-    { P: pfad('M-14-68L-10-86-19-81-27-91-35-82-46-88-45-74-34-66Z'), f: 'jute', w: 12, d: c => { for (let i = 0; i < 5; i++) strich(c, -18 - i * 6, -82, -21 - i * 4, -76, -20 - i * 3, -69, 1.4); } },
-    { P, f: 'jute', w: 46, d: c => { c.strokeStyle = 'rgba(70,45,30,.38)'; c.lineWidth = .8; c.beginPath(); for (let i = -120; i < 40; i += 4) { c.moveTo(i, -90); c.lineTo(i + 60, 20); c.moveTo(i + 60, -90); c.lineTo(i, 20); } c.stroke();
-      strich(c, -26, -68, -42, -56, -56, -36, 2.4); strich(c, -22, -66, -26, -46, -44, -26, 2); strich(c, -80, -20, -62, -4, -36, 4, 2.4); strich(c, -74, -34, -60, -24, -50, -8, 1.8); for (let i = 0; i < 9; i++) strich(c, -18, -42 + i * 5, -25, -39 + i * 5, -32, -34 + i * 5, 1.2); } },
-    { P: pfad('M-70-32L-50-38-45-17-66-12Z'), f: 'violett', w: 14, d: c => naht(c, 'M-67-30L-52-35-48-19-64-15Z') },
-    { P: pfad('M-46-74C-36-65-24-64-14-69L-12-63C-22-57-38-58-49-68Z'), f: 'filz', w: 6 }]; } },
-  rumpf: { box: [-46, -96, 50, 16], st: () => [
-    { P: RUMPF, f: 'violett', w: 40, d: c => { strich(c, -30, -16, -14, -8, 2, -12, 2.2); strich(c, -30, -8, -16, -1, -4, -4, 1.7); strich(c, 28, -34, 36, -22, 34, -6, 1.8); for (let i = 0; i < 9; i++) strich(c, 40 - i * .2, -34 + i * 4, 34, -31 + i * 4, 29, -26 + i * 4, 1.1); } },
-    flicken('M-35-46L-9-49-6-25-34-20Z', RUMPF, 'senf', 'M-32-43L-12-46-9-28-32-23'), flicken('M-7-22L13-26 15-5-5-2Z', RUMPF, 'senf', 'M-4-20L11-23 13-7-3-4.500Z'), flicken('M28-48L46-46 46-24 30-26Z', RUMPF, 'senf', 'M31-45L44-43 44-28 32-29Z'),
-    schatten(RUMPF, 40),
-    { P: pfad('M-21-76C-8-60 0-38 8 8L15 8C9-40-2-64-12-79Z'), f: 'leder', w: 7, d: c => naht(c, 'M-16-77C-4-60 4-38 11 8') },
-    { P: wolle([[17, -62], [27, -62], [30, -28], [28, 8], [19, 8], [21, -28]], 6, .28), f: 'schaf', w: 10, d: c => locken(c, [[23, -48], [25, -36], [25, -22], [23, -8]]) },
-    ...[-42, -26, -10].map(y => ({ P: pfad(`M13 ${y}L31 ${y - 2} 31 ${y + 3} 13 ${y + 4.500}Z`), f: 'messing', w: 5 })),
-    { P: wolle([[-36, -66], [-20, -84], [6, -88], [30, -80], [39, -62], [30, -50], [4, -57], [-26, -50]], 10, .34), f: 'schaf', w: 24, d: c => locken(c, [[-26, -62], [-16, -70], [-14, -60], [-3, -66], [6, -62], [16, -66], [26, -62], [32, -68], [22, -57], [-24, -72]]) }] },
-  schossh: { box: [-46, -12, 20, 58], st: () => [
-    { P: SCHOSSH, f: 'violett', w: 28, d: c => { strich(c, -22, -4, -28, 16, -28, 40, 2.4); strich(c, -10, -4, -12, 18, -14, 42, 2.2); strich(c, 0, 0, 2, 18, -1, 40, 1.8); } }, flicken('M-27 10L-7 8-6 30-30 31Z', SCHOSSH, 'senf', 'M-25 12L-9 10.500-8 27.500-27 28.500Z'), schatten(SCHOSSH, 26),
-    { P: wolle([[-38, 38], [11, 41], [10, 51], [-39, 49]], 7, .3), f: 'schaf', w: 11, d: c => locken(c, [[-30, 44], [-18, 45], [-6, 46], [4, 46]]) }] },
-  schossv: { box: [-18, -12, 54, 60], st: () => [
-    { P: SCHOSSV, f: 'violett', w: 30, d: c => { strich(c, 0, -4, -3, 18, 0, 42, 2.4); strich(c, 12, -4, 14, 16, 10, 40, 2.2); strich(c, 24, 0, 30, 20, 28, 42, 1.8); } }, flicken('M8 6L31 4 33 27 9 30Z', SCHOSSV, 'senf', 'M11 9L28 7 30 24.500 12 27Z'), schatten(SCHOSSV, 28),
-    { P: wolle([[-7, 41], [46, 38], [47, 48], [-6, 52]], 7, .3), f: 'schaf', w: 11, d: c => locken(c, [[2, 47], [14, 46], [26, 45], [38, 44]]) }] },
-  guertel: { box: [-40, -18, 52, 28], st: () => [
-    { P: pfad('M-34-13C-10-4 20-4 44-14L45-2C20 8-10 8-34-1Z'), f: 'leder', w: 11, d: c => naht(c, 'M-34-10C-10-1 20-1 44-11') },
-    ...[[-27, 10, 8, 'rot'], [-11, 15, 9.5, 'gold'], [7, 15, 8.5, 'eis'], [40, 9, 8.5, 'rot']].flatMap(([x, y, r, f]) => [{ P: kreis(x, y, r), f, w: r * 1.8, d: c => { c.strokeStyle = 'rgba(255,240,200,.75)'; c.lineWidth = 1.1; c.beginPath(); c.ellipse(x, y, r, r * .3, 0, .2, PI - .2); c.stroke(); c.fillStyle = '#fff'; c.beginPath(); c.ellipse(x - r * .4, y - r * .45, r * .15, r * .26, .7, 0, TAU); c.fill(); } }, { P: pfad(`M${x - 3} ${y - r - 3}L${x + 3} ${y - r - 3} ${x + 3.4} ${y - r + 1.500} ${x - 3.4} ${y - r + 1.500}Z`), f: 'messing', w: 4 }]),
-    { P: pfad('M17-13L33-15 34 5 18 7ZM21-8L22 2 30 1 29-10Z'), f: 'messing', w: 7 }] },
-  glocke: { box: [-12, -5, 12, 24], st: () => [{ P: kreis(0, 17, 3.6), f: 'kupfer', w: 5 }, { P: pfad('M-3-1C-3-4 3-4 3-1 8 1 7 9 10 15L-10 15C-7 9-8 1-3-1Z'), f: 'messing', w: 14, d: c => { strich(c, -8, 12, 0, 14, 8, 12, 1.2); c.fillStyle = '#fff6d0'; c.beginPath(); c.ellipse(-3.500, 5, 1.2, 3.400, .2, 0, TAU); c.fill(); } }] },
   kugelrot: { box: [-24, -8, 24, 48], st: () => kugel('rot') },
   kugelgold: { box: [-24, -8, 24, 48], st: () => kugel('gold') },
   kugeleis: { box: [-24, -8, 24, 48], st: () => kugel('eis') },
@@ -326,45 +247,9 @@ function kugel(f) { return [
     c.fillStyle = '#fff'; c.beginPath(); c.ellipse(-7, 18, 2.6, 4.4, .7, 0, TAU); c.fill(); } },
   { P: pfad('M-4.500 5 4.500 5 5 11-5 11Z'), f: 'kupfer', w: 6 }]; }
 
-/* Kopf in größerem Maßstab konstruiert (Faktor QK); Bart, Schnauzer und Mütze sind eigene, nachschwingende Teile */
-const QK = .4, DREH = { bart: [8, -48], schnauz: [26, -42], hut: [8, -98] };
-const HAAR = '#66749a';
-TEILE.kopf = { box: [-20, -46, 26, 8], q: QK, st: () => [
-  { P: pfad('M-18-30 20-26 20 14-20 14Z'), f: 'haut', w: 30 },
-  { P: pfad('M-28-78C-40-82-43-62-36-53-31-48-26-51-25-58Z'), f: 'haut', w: 11, d: c => strich(c, -34, -73, -39, -62, -30, -56, 2) },
-  { P: pfad('M-30-100C-37-74-36-48-27-32-14-13 18-8 35-18 47-28 52-44 51-58 52-74 50-90 45-101Z'), f: 'haut', w: 42, d: c => {
-    for (const [x, y] of [[8, -57], [44, -57]]) { c.fillStyle = 'rgba(214,74,58,.42)'; c.beginPath(); c.ellipse(x - 4, y + 6, x > 20 ? 7 : 12, 8, 0, 0, TAU); c.fill(); }
-    strich(c, -10, -76, -17, -80, -23, -80, 2); strich(c, -10, -71, -18, -71, -24, -69, 2); strich(c, -10, -66, -17, -62, -21, -58, 1.8);       // Lachfalten
-    strich(c, 12, -54, 2, -46, 2, -36, 2.4); strich(c, 40, -54, 47, -48, 46, -38, 2);
-    strich(c, -2, -94, 14, -98, 28, -94, 1.8); for (let i = 0; i < 6; i++) strich(c, -29 + i * 3, -56 + i * 2, -26 + i * 3, -51 + i * 2, -26 + i * 3, -45 + i * 2, 1.3); } }] };
-TEILE.bart = { box: [-20, -12, 22, 28], q: QK, o: DREH.bart, st: () => [
-  { P: pfad('M-31-72C-36-42-32-14-16 0-10 4-8 2-4 8 2 6 4 8 10 14 14 8 18 9 24 10 26 4 34 4 41-4 52-14 55-34 52-52 47-42 42-38 36-37L14-36C-2-39-17-50-20-70-24-66-28-66-31-72Z'), f: 'silber', w: 34, d: c => {
-    for (let i = 0; i < 7; i++) strich(c, -26 + i * 4, -48 + i * 5, -25 + i * 6, -30 + i * 4, -16 + i * 6, -14 + i * 3, 2.2, HAAR); for (let i = 0; i < 5; i++) strich(c, 12 + i * 8, -20, 13 + i * 8, -10, 9 + i * 7, 0, 2, HAAR); strich(c, -28, -40, -25, -18, -12, -5, 2.6); } }] };
-TEILE.schnauz = { box: [-26, -10, 18, 10], q: QK, o: DREH.schnauz, st: () => [
-  { P: pfad('M26-46C14-50 4-42-6-38-16-34-22-42-17-48-13-52-7-49-9-44-4-50-10-60-20-57-36-52-30-24-10-24 6-24 18-30 26-35 34-28 44-26 52-31 65-38 62-60 52-58 46-56 46-48 50-46 52-50 56-48 54-43 50-38 44-40 40-43 36-47 30-48 26-46Z'), f: 'silber', w: 13, d: c => {
-    strich(c, 22, -42, 8, -36, -6, -31, 2, HAAR); strich(c, 20, -37, 8, -31, -4, -28, 1.7, HAAR); strich(c, -12, -31, -24, -33, -26, -44, 2, HAAR); strich(c, 30, -42, 40, -34, 50, -36, 2, HAAR); strich(c, 26, -46, 25, -41, 26, -36, 2.2); } }] };
-TEILE.hut = { box: [-29, -61, 26, 9], q: QK, o: DREH.hut, st: () => { const P = pfad('M-36-100C-36-140-37-178-46-206-51-226-36-238-22-228 6-204 44-160 53-102Z'); return [
-  { P, f: 'filz', w: 56, d: c => { strich(c, -30, -120, -16, -134, 6, -138, 3.4); strich(c, -32, -152, -18, -160, -2, -176, 3); strich(c, -38, -186, -28, -188, -18, -200, 2.6); strich(c, 10, -112, 22, -130, 20, -152, 2.6); for (let i = 0; i < 12; i++) strich(c, 48 - i * 4.4, -112 - i * 8, 40 - i * 4.4, -106 - i * 8, 32 - i * 4.4, -98 - i * 8, 2); } },
-  flicken('M2-172L26-164 20-140-4-148Z', P, 'violett', 'M4-168L22-162 17-144-0-150Z'),
-  { P: pfad('M-36-128C-10-120 22-122 47-130L51-114C22-106-10-106-37-112Z'), f: 'senf', w: 10, d: c => naht(c, 'M-36-120C-10-113 22-114 49-122', '#5b2a55') },
-  { P: wolle([[-43, -112], [56, -115], [59, -95], [22, -91], [-42, -92]], 13, .32), f: 'schaf', w: 22, d: c => { for (let i = 0; i < 8; i++) { strich(c, -36 + i * 12, -100, -31 + i * 12, -108, -27 + i * 12, -100, 2, '#a08c7c'); } } }]; } };
-function mienenStuecke(m) {
-  const st = [], lach = m === 'lach', oh = m === 'oh';
-  if (oh) st.push({ P: kreis(26, -20, 8, 10), f: 'mund', w: 9 });
-  else st.push({ P: pfad(lach ? 'M6-34C16-28 38-28 47-34 47-12 38-3 27-3 14-3 7-14 6-34Z' : 'M10-31C18-26 36-26 44-31 42-18 35-14 27-14 18-14 12-20 10-31Z'), f: 'mund', w: 6, d: c => { c.fillStyle = '#fff4e2'; c.fillRect(6, -36, 42, lach ? 13 : 9); c.fillStyle = '#d8605e'; c.beginPath(); c.ellipse(28, lach ? -3 : -12, 11, lach ? 8 : 4, 0, 0, TAU); c.fill(); } });
-  const hoch = oh ? 9 : lach ? 4 : 0;
-  if (!lach) for (const [x, r] of [[9, 9], [40, 7]]) { const y = -70, a = oh ? 1.35 : 1;
-    st.push({ P: pfad(`M${x - r} ${y + 2}Q${x} ${y - r * 1.25 * a} ${x + r} ${y + 1}Q${x} ${y + r * (oh ? 1.2 : .55)} ${x - r} ${y + 2}Z`), f: 'silber', w: 3, d: c => { const p = oh ? .75 : 1; c.fillStyle = '#4d7a3e'; c.beginPath(); c.arc(x + 1.500, y - .5, r * .58 * p, 0, TAU); c.fill(); c.fillStyle = TUSCHE; c.beginPath(); c.arc(x + 1.500, y - .5, r * .34 * p, 0, TAU); c.fill(); c.fillStyle = '#fff'; c.beginPath(); c.arc(x, y - 3, 1.7, 0, TAU); c.fill(); } }); }
-  st.push({ P: new Path2D(), frei: c => { for (const [x, r] of [[9, 9], [40, 7]]) { if (lach) { strich(c, x - r - 1, -66, x, -81, x + r + 1, -66, 5); strich(c, x - r + 2, -61, x, -58, x + r - 2, -61, 1.8); } else { strich(c, x - r - 1, -69, x, -83 - (oh ? 5 : 0), x + r + 1, -70, 4); strich(c, x - r + 1, -62, x, -58, x + r - 1, -62, 2); } } } });
-  st.push({ P: pfad(`M-9 ${-84 - hoch}C-4 ${-94 - hoch} 8 ${-97 - hoch} 21 ${-88 - hoch}L19 ${-83 - hoch}C10 ${-89 - hoch} 0 ${-87 - hoch}-6 ${-79 - hoch}Z`), f: 'silber', w: 7 }, { P: pfad(`M31 ${-88 - hoch}C38 ${-96 - hoch} 46 ${-94 - hoch} 52 ${-85 - hoch}L49 ${-80 - hoch}C44 ${-87 - hoch} 39 ${-87 - hoch} 33 ${-83 - hoch}Z`), f: 'silber', w: 6 });
-  st.push({ P: pfad('M22-72C20-66 13-62 13-54 13-44 22-42 28-43 36-42 42-47 41-55 40-63 33-66 32-72Z'), f: 'haut', w: 14, ns: 1 }, { P: pfad('M14-54C14-63 22-66 28-65 37-65 43-60 42-52 41-44 34-42 28-43 20-42 14-46 14-54Z'), f: 'nase', w: 21, d: c => { c.fillStyle = 'rgba(255,255,255,.85)'; c.beginPath(); c.ellipse(22, -58, 3, 2.2, -.5, 0, TAU); c.fill(); strich(c, 17, -48, 20, -45, 24, -47, 1.8); strich(c, 33, -46, 37, -45, 39, -48, 1.8); } });
-  return st;
-}
-for (const m of ['froh', 'lach', 'oh']) TEILE['miene_' + m] = { box: [-8, -44, 26, 6], q: QK, st: () => mienenStuecke(m) };
-
 let S = 1, BK = 2;                       // Geräte-Pixel je Einheit, Backmaßstab der Figur
 const cache = new Map(), stuecke = {};
-const STUFEN = 8; let ROT = 0;          // Lichtstufen je Teil, aktuelle Körperdrehung (Salto)
+const STUFEN = 8;           // Lichtstufen je Teil
 const holeStuecke = n => stuecke[n] || (stuecke[n] = TEILE[n].st());
 function backe(name, fern, stufe) {      // stufe < 0: nur Tusche-Silhouette
   const key = name + (fern ? 'f' : 'n') + stufe; let e = cache.get(key); if (e) return e;
@@ -386,7 +271,7 @@ function backe(name, fern, stufe) {      // stufe < 0: nur Tusche-Silhouette
   }
   e = { cv, x: b[0] - pad, y: b[1] - pad, w: cv.width / BK, h: cv.height / BK }; cache.set(key, e); return e;
 }
-function lichtStufe(w, f) { w += ROT; const x = LICHT[0], y = LICHT[1], lx = (x * cos(w) + y * sin(w)) * f, ly = -x * sin(w) + y * cos(w); return ((Math.round(atan2(ly, lx) / TAU * STUFEN) % STUFEN) + STUFEN) % STUFEN; }
+function lichtStufe(w, f) { const x = LICHT[0], y = LICHT[1], lx = (x * cos(w) + y * sin(w)) * f, ly = -x * sin(w) + y * cos(w); return ((Math.round(atan2(ly, lx) / TAU * STUFEN) % STUFEN) + STUFEN) % STUFEN; }
 let g;                                   // aktueller Zeichenkontext
 function teil(name, x, y, w, fx, o = 0, fern = false, sk = 1) {   // o: 0 beides, 1 Tusche, 2 Farbe
   const f = fx < 0 ? -1 : 1;
@@ -394,16 +279,6 @@ function teil(name, x, y, w, fx, o = 0, fern = false, sk = 1) {   // o: 0 beides
   if (o !== 2) { const e = backe(name, false, -1); g.save(); g.rotate(w); g.scale(fx * sk, sk); g.drawImage(e.cv, e.x, e.y, e.w, e.h); g.restore(); g.save(); g.translate(1.1, 1.3); g.rotate(w); g.scale(fx * sk, sk); g.drawImage(e.cv, e.x, e.y, e.w, e.h); g.restore(); }
   if (o !== 1) { const e = backe(name, fern, lichtStufe(w, f)); g.rotate(w); g.scale(fx * sk, sk); g.drawImage(e.cv, e.x, e.y, e.w, e.h); }
   g.restore();
-}
-
-/* Inverse Kinematik für zwei Knochen; seite bestimmt die Knickrichtung */
-const LAENGE = { oa: 40, ua: 38, os: 42, us: 45 };
-function ik(ax, ay, tx, ty, l1, l2, seite) {
-  let dx = tx - ax, dy = ty - ay, d = hypot(dx, dy) || .001; const m = l1 + l2 - .6, n = abs(l1 - l2) + 14;
-  if (d > m) { dx *= m / d; dy *= m / d; d = m; } else if (d < n) { dx *= n / d; dy *= n / d; d = n; }
-  const a = atan2(dy, dx), b = Math.acos(clamp((l1 * l1 + d * d - l2 * l2) / (2 * l1 * d), -1, 1)) * seite;
-  const ex = ax + cos(a + b) * l1, ey = ay + sin(a + b) * l1, hx = ax + dx, hy = ay + dy;
-  return { ex, ey, hx, hy, w1: atan2(ey - ay, ex - ax) - PI / 2, w2: atan2(hy - ey, hx - ex) - PI / 2 };
 }
 
 /* =====================================================================
@@ -641,87 +516,141 @@ function kameraZiel() {
 }
 
 /* ---------- Posen ----------
-   Becken x/y in der Welt, r Drehung des ganzen Körpers, s Tiefenmaßstab, l Rumpfneigung, f Blick, k Kopf,
-   H Ziele für Hände und Füße im Körpersystem (vor r und s) */
-function neuePose() { return { x: 0, y: 0, r: 0, s: 1, tief: 1, l: 0, f: 1, k: 0, H: [[0, 0], [0, 0], [0, 0], [0, 0]], m: 'froh', off: [0, 0], fuss: [0, 0], eb: [1, 1] }; }
-const pose = neuePose(), alt = neuePose(), temp = neuePose(); let misch = 1, mischD = .2;
+   Schlüsselposen beschreiben nur das unsichtbare Skelett: Becken x/y in der Welt, r Körperdrehung, s Tiefenmaßstab,
+   l Rumpfneigung, f Blick, k Kopf, H Ziele für Hände und Füße im Körpersystem, eb Ellbogenrichtung (-1..1),
+   st Strecken/Stauchen, off Handöffnung, m Miene, fix feste Weltpunkte [x, y, Gewicht] für greifende Hände und stehende Füße. */
+const neuePose = () => ({ x: 0, y: 0, r: 0, s: 1, tief: 1, l: 0, f: 1, k: 0, st: 1, H: [[0, 0], [0, 0], [0, 0], [0, 0]], m: 'froh', off: [0, 0], eb: [1, 1], fuss: 0, fix: [null, null, null, null] });
+const pose = neuePose(), temp = neuePose();
 const norm = a => atan2(sin(a), cos(a));
-function zuKoerper(q, X, Y) { const dx = (X - q.x) / q.s, dy = (Y - q.y) / q.s, c = cos(q.r), s = sin(q.r); return [dx * c + dy * s, -dx * s + dy * c]; }
-function zurWelt(q, p) { const c = cos(q.r), s = sin(q.r); return { x: q.x + (p[0] * c - p[1] * s) * q.s, y: q.y + (p[0] * s + p[1] * c) * q.s }; }
+const breit = st => 1 / st;              // Volumen bleibt beim Strecken und Stauchen erhalten
+function zuKoerper(q, X, Y) { const dx = (X - q.x) / q.s, dy = (Y - q.y) / q.s, c = cos(q.r), s = sin(q.r); return [(dx * c + dy * s) / breit(q.st), (-dx * s + dy * c) / q.st]; }
+function zurWelt(q, p) { const c = cos(q.r), s = sin(q.r), x = p[0] * breit(q.st), y = p[1] * q.st; return { x: q.x + (x * c - y * s) * q.s, y: q.y + (x * s + y * c) * q.s }; }
 const mix = (A, B, t) => A.map((p, i) => [lerp(p[0], B[i][0], t), lerp(p[1], B[i][1], t)]);
-function grund(q) { q.r = q.k = q.l = 0; q.s = q.tief = 1; q.m = 'froh'; q.off = [0, 0]; q.fuss = [0, 0]; q.eb = [1, 1]; }
-function stand(q, X, Y, hocke, f) { q.x = X; q.y = Y - FUSS + hocke; q.f = f; q.l = f * .05; q.k = -f * .05; q.H[0] = [f * 30, -12]; q.H[1] = [f * 44, -16]; fuesse(q, X, Y); }
-function fuesse(q, X, Y) { q.H[2] = zuKoerper(q, X - q.f * 19, Y - 12); q.H[3] = zuKoerper(q, X + q.f * 17, Y - 12); q.fuss = [-q.f * q.r, -q.f * q.r]; }
-function verbeuge(q, a) {                // Zirkusverbeugung: ein Arm vor den Bauch, einer weit nach hinten oben
-  const f = q.f, X = q.x, Y = q.y + FUSS; q.l = lerp(q.l, f * 1.02, a); q.k = lerp(q.k, -f * .3, a); q.x -= f * 13 * a; q.y += 7 * a; fuesse(q, X, Y);
-  q.H[0] = [lerp(q.H[0][0], f * 28, a), lerp(q.H[0][1], -14, a)]; q.H[1] = [lerp(q.H[1][0], -f * 26, a), lerp(q.H[1][1], -100, a)]; q.off[1] = a > .3 ? 1 : 0; q.eb[1] = a > .3 ? -1 : 1; if (a > .15) q.m = 'lach';
-}
 const buckel = (a, b, c, d, t) => glatt(a, b, t) * (1 - glatt(c, d, t));
+// Weiche Kurve durch Schlüsselwerte [[Zeit, Wert], …] (Catmull-Rom)
+function kurve(K, t) {
+  if (t <= K[0][0]) return K[0][1]; const n = K.length - 1; if (t >= K[n][0]) return K[n][1]; let i = 0; while (t > K[i + 1][0]) i++;
+  const p1 = K[i], p2 = K[i + 1], p0 = K[i - 1] || p1, p3 = K[i + 2] || p2, d = p2[0] - p1[0], u = (t - p1[0]) / d, m1 = p2[0] - p0[0] ? (p2[1] - p0[1]) / (p2[0] - p0[0]) * d : 0, m2 = p3[0] - p1[0] ? (p3[1] - p1[1]) / (p3[0] - p1[0]) * d : 0, a = i ? m1 : 0, b = i + 2 <= n ? m2 : 0;
+  const u2 = u * u, u3 = u2 * u; return (2 * u3 - 3 * u2 + 1) * p1[1] + (u3 - 2 * u2 + u) * a + (3 * u2 - 2 * u3) * p2[1] + (u3 - u2) * b;
+}
+function grund(q) { q.r = q.k = q.l = q.fuss = 0; q.s = q.tief = q.st = 1; q.m = 'froh'; q.off = [.15, .15]; q.eb = [1, 1]; q.fix = [null, null, null, null]; }
+function stand(q, X, Y, hocke, f) { q.x = X; q.y = Y - FUSS + hocke; q.f = f; q.l = f * .04; q.k = -f * .04; q.H[0] = [-f * 22, 6]; q.H[1] = [f * 47, 2]; fuesse(q, X, Y); }
+function fuesse(q, X, Y, w = 1) { q.fix[2] = [X - q.f * 19, Y - 12, w]; q.fix[3] = [X + q.f * 19, Y - 12, w]; for (const i of [2, 3]) q.H[i] = zuKoerper(q, q.fix[i][0], q.fix[i][1]); }
+function verbeuge(q, a) {                // Zirkusverbeugung: ein Arm vor den Bauch, einer weit nach hinten oben
+  const f = q.f, X = q.x, Y = q.y + FUSS; q.l = lerp(q.l, f * .98, a); q.k = lerp(q.k, -f * .34, a); q.x -= f * 15 * a; q.y += 9 * a; fuesse(q, X, Y);
+  q.H[0] = [lerp(q.H[0][0], f * 34, a), lerp(q.H[0][1], -8, a)]; q.H[1] = [lerp(q.H[1][0], -f * 34, a), lerp(q.H[1][1], -104, a)]; q.off[1] = max(q.off[1], a); q.eb[1] = lerp(q.eb[1], -.7, a); if (a > .15) q.m = 'strahl';
+}
 function landePunkt(i) { const a = landeast[i]; return { x: a.x + a.s * a.D * cos(a.w), y: a.y + a.s * a.D * sin(a.w) }; }
 const SX = umfang(ZUEGE[0].a0, 0);
-function flugbahn(i, u) {                // Punkt auf der Spirale um den Baum
-  const z = ZUEGE[i], e = lerp(u, EASE.sanft(u), .55), a = lerp(z.a0, z.a1, e), h = lerp(z.h0, z.h1, EASE.sanft(u)) - (i ? 58 : 4) * sin(PI * clamp(u / .5)) + 105 * sin(PI * clamp((u - .46) / .54));
+function flugbahn(i, u) {                // Punkt auf der Spirale um den Baum, in weiten Bögen
+  const z = ZUEGE[i], e = lerp(u, EASE.sanft(u), .55), a = lerp(z.a0, z.a1, e), h = lerp(z.h0, z.h1, EASE.sanft(u)) - (i ? 58 : 4) * sin(PI * clamp(u / .56)) ** 2 + 108 * sin(PI * clamp((u - .4) / .6)) ** 1.5;
   const s = 1 + .26 * cos(a) * sin(PI * u); return { a, x: umfang(a, h), y: -h - FUSS * s, s };
 }
 const LOS = .52;                         // ab hier lässt er die Kette los und dreht den Salto
-const HOCKE = f => [[f * 36, 4], [f * 42, -4], [f * 20, 28], [f * 30, 22]], HANG = f => [[f * 45, -93], [f * 50, -117], [f * 6, 80], [f * 34, 68]];
+const KUGEL = f => [[f * 40, 10], [f * 47, 2], [f * 24, 36], [f * 35, 29]], HANG = f => [[f * 40, -99], [f * 45, -121], [f * 2, 84], [f * 30, 74]];
 function schwungPose(q, i, t) {
   const u = clamp(t), b = flugbahn(i, u), z = ZUEGE[i]; grund(q); q.x = b.x; q.y = b.y; q.s = b.s; q.tief = cos(b.a); const f = q.f = q.tief >= 0 ? 1 : -1;
-  const r = x => clamp(atan2(z.A.x - x.x, x.y - z.A.y), -.85, .85), kick = sin(PI * clamp(u / LOS)); let H = HANG(f);
-  H[2][0] += f * (34 * kick - 24 * (1 - kick)); H[3][0] += f * 30 * kick; H[3][1] -= 26 * kick; H[2][1] -= 12 * kick;
-  if (u < LOS) { q.r = r(b); q.l = -f * .16 * kick; q.k = f * .1; q.m = u > .2 ? 'lach' : 'froh'; q.fuss = [.5, .3]; }
-  else {                                 // Salto vorwärts, Öffnen vor der Landung
-    const v = (u - LOS) / (1 - LOS), r0 = r(flugbahn(i, LOS)), d = 1; q.r = lerp(r0, TAU * d, EASE.sanft(clamp(v * 1.04))); const tu = buckel(0, .25, .62, .95, v);
-    H = mix(H, HOCKE(f), tu); const st = [[-f * 40, -92], [f * 62, -88], [-f * 19, 66], [f * 17, 68]]; H = mix(H, st, glatt(.6, 1, v)); q.l = f * .6 * tu; q.k = f * .35 * tu; q.m = v > .72 ? 'oh' : 'lach'; q.off = v > .1 ? [1, 1] : [0, 0]; q.fuss = [.4 * tu, .4 * tu];
-  }
-  q.H = H;
+  const r = x => clamp(atan2(z.A.x - x.x, x.y - z.A.y), -.85, .85), kick = sin(PI * clamp(u / LOS)), v = clamp((u - LOS) / (1 - LOS)), H = HANG(f);
+  // Beine schwingen durch: hinten ausholen, vorn überschwingen
+  const bein = kurve([[0, -30], [.14, -34], [.38, 44], [LOS, 30]], u); H[2][0] += f * bein; H[3][0] += f * bein * .9; H[3][1] -= abs(bein) * .5; H[2][1] -= abs(bein) * .28;
+  const r0 = r(flugbahn(i, min(u, LOS))), tu = buckel(0, .3, .56, .92, v); q.r = lerp(r0, TAU, EASE.sanft(clamp(v * 1.03)));
+  const auf = [[-f * 48, -98], [f * 68, -92], [-f * 20, FUSS - 12], [f * 18, FUSS - 12]]; q.H = mix(mix(H, KUGEL(f), tu), auf, glatt(.56, .98, v));
+  q.l = u < LOS ? -f * .24 * kick : f * .62 * tu; q.k = u < LOS ? f * .06 : f * .25 * tu; q.st = 1 + .1 * buckel(.02, .14, .4, .56, u) - .07 * tu + .08 * buckel(.6, .78, .9, 1, v);
+  q.m = u < .06 ? 'froh' : u < LOS ? 'anstr' : v > .7 ? 'schreck' : 'strahl'; const o = glatt(0, .12, v) * (1 - .6 * tu); q.off = [o, o]; q.fuss = .5 * buckel(0, .15, .85, 1, u);
+  if (v > .82) { const p = landePunkt(i), w = glatt(.82, .99, v); q.fix[2] = [p.x - 19, p.y - 12, w]; q.fix[3] = [p.x + 19, p.y - 12, w]; }
 }
-function rudern(q, t, st) {              // wackelige Landung: Arme kreisen gegenläufig
-  const f = q.f, w = t * 21; q.r = f * .24 * st * sin(t * 15 + .6); const X = landeX, Y = landeY; fuesse(q, X, Y); q.l = -f * .2 * st * cos(t * 13);
-  const a = [[-f * 6 + 60 * cos(w), -62 + 56 * sin(w)], [f * 14 + 60 * cos(-w + 2), -62 + 56 * sin(-w + 2)]]; for (const i of [0, 1]) { q.H[i][0] = lerp(q.H[i][0], a[i][0], st); q.H[i][1] = lerp(q.H[i][1], a[i][1], st); }
-  if (st > .3) { q.off = [1, 1]; q.m = 'oh'; q.eb = [cos(w) * f > 0 ? 1 : -1, cos(-w + 2) * f > 0 ? 1 : -1]; }
+function rudern(q, t, st) {              // wackelige Landung: Arme kreisen gegenläufig, der Körper folgt als S-Kurve
+  const f = q.f, w = t * 13 + 2.6; q.r = f * .2 * st * sin(t * 11 + .6); fuesse(q, landeX, landeY); q.l = -f * .34 * st * cos(t * 11); q.k += f * .2 * st * cos(t * 11 + .8);
+  const a = [[-f * 42 + f * 42 * cos(w), -52 + 58 * sin(w)], [f * 24 + f * 66 * cos(-w + 2.4), -64 + 62 * sin(-w + 2.4)]]; for (const i of [0, 1]) { q.H[i] = [lerp(q.H[i][0], a[i][0], st), lerp(q.H[i][1], a[i][1], st)]; q.off[i] = lerp(q.off[i], 1, st); q.eb[i] = lerp(q.eb[i], .35, st); }
+  if (st > .3) q.m = 'schreck';
 }
 let landeX = 0, landeY = 0;
-function gipfel(q) { const p = landePunkt(4); grund(q); landeX = TX; landeY = p.y; stand(q, TX, p.y, 0, 1); q.H[1] = [58, -46]; }
+function gipfel(q) { const p = landePunkt(4); grund(q); landeX = TX; landeY = p.y; stand(q, TX, p.y, 0, 1); q.H[1] = [60, -34]; q.fix[1] = [-2, TY - 34, 1]; q.off[1] = 0; }
+const STERNGRIFF = [-13, -GIPFEL - 9];   // hier hält er den Stern an der Spitze
 function berechnePose(q) {
   const P = phase < 0 ? null : PHASEN[phase], n = P ? P.n : 'start', k = P ? clamp(pt / P.d) : 0, i = P ? P.i : 0; grund(q);
-  if (n === 'start' || n === 'anflug') { stand(q, SX, 0, 1.5 * sin(zeit * 2.2), 1); q.k = -.16 + .04 * sin(zeit * 1.3); }
-  else if (n === 'gruss') { stand(q, SX, 0, 0, 1); const v = glatt(0, .16, k) * (1 - glatt(.2, .4, k)); q.H[1] = [lerp(44, 66, v), lerp(-16, -96, v)]; q.H[0] = [lerp(30, -46, v), lerp(-12, -86, v)]; q.off = v > .4 ? [1, 1] : [0, 0]; q.eb[0] = v > .3 ? -1 : 1; verbeuge(q, buckel(.2, .46, .74, .97, k)); }
-  else if (n === 'wurf') { stand(q, SX, 0, 0, 1); wirfPose(q, clamp(k / .64), glatt(.64, .8, k)); }
+  if (n === 'start' || n === 'anflug') { stand(q, SX, 0, 1.6 * sin(zeit * 2.2), 1); q.k = -.16 + .05 * sin(zeit * 1.3); q.st = 1 + .008 * sin(zeit * 2.2); }
+  else if (n === 'gruss') { stand(q, SX, 0, 0, 1); const v = buckel(0, .2, .24, .46, k); q.H[1] = [lerp(47, 72, v), lerp(2, -104, v)]; q.H[0] = [lerp(-22, -56, v), lerp(6, -96, v)]; q.off = [v, v]; q.eb[0] = lerp(1, -.6, v); q.st = 1 + .05 * v; q.k = -.16 * v; verbeuge(q, kurve([[.24, 0], [.5, 1], [.72, .96], [.97, 0]], k)); }
+  else if (n === 'wurf') { stand(q, SX, 0, 0, 1); wirfPose(q, k, .5, .66, .82); }
   else if (n === 'schwung') schwungPose(q, i, k);
-  else if (n === 'landung') {
-    const p = landePunkt(i), f = 1, h = 34 * exp(-6 * pt) * cos(9 * pt); landeX = p.x; landeY = p.y; stand(q, p.x, p.y, max(-6, h), f); const st = 1 - glatt(.2, .42, pt); rudern(q, pt, st);
-    if (st < .02) { q.r = 0; verbeuge(q, .82 * buckel(.38, .5, .56, .68, pt)); } const w = glatt(.6, .7, pt); if (w > 0) { const H = q.H.map(a => a.slice()); wirfPose(q, 1, w); q.H = mix(H, q.H, w); }
-  } else if (n === 'spannen') {
-    const p = landePunkt(3); landeX = p.x; landeY = p.y; stand(q, p.x, p.y, 10 + 22 * glatt(.3, 1, k), 1); rudern(q, pt, 1 - .72 * glatt(.3, .6, k)); q.m = 'oh'; q.k = .25 * glatt(.3, .6, k) - .4 * glatt(.72, .9, k);
+  else if (n === 'landung') {            // stauchen, rudern, verbeugen, ausholen und werfen
+    const p = landePunkt(i); landeX = p.x; landeY = p.y; const w = glatt(.66, .74, pt), hocke = 26 * buckel(-.02, .07, .1, .3, pt) + 17 * glatt(.7, .82, pt); stand(q, p.x, p.y, hocke, 1); q.st = 1 - .12 * buckel(-.02, .05, .09, .24, pt);
+    const st = 1 - glatt(.24, .44, pt); rudern(q, pt, st); verbeuge(q, .85 * kurve([[.36, 0], [.51, 1], [.55, .95], [.68, 0]], pt));
+    if (pt > .56) { const H = q.H.map(a => a.slice()), l = q.l, kk = q.k, v = glatt(.56, .7, pt); wirfPose(q, clamp((pt - .56) / .26) * .5 + .4, .4, .6, .85); q.H = mix(H, q.H, v); q.l = lerp(l, q.l, v); q.k = lerp(kk, q.k, v); }
+  } else if (n === 'spannen') {          // der Ast biegt sich durch, Rudi geht mit in die Hocke
+    const p = landePunkt(3); landeX = p.x; landeY = p.y; stand(q, p.x, p.y, 24 * buckel(-.02, .08, .14, .3, k) + 32 * glatt(.35, .95, k), 1); q.k = 0; rudern(q, pt, 1 - .75 * glatt(.3, .62, k)); q.st = 1 - .12 * max(buckel(-.02, .06, .12, .3, k), glatt(.55, .95, k)); q.m = 'schreck'; q.k += kurve([[.3, 0], [.6, .22], [.8, -.2], [1, -.3]], k);
+    const v = glatt(.6, .95, k); q.H[0] = [lerp(q.H[0][0], -58, v), lerp(q.H[0][1], -6, v)]; q.H[1] = [lerp(q.H[1][0], 26, v), lerp(q.H[1][1], 14, v)];
   } else if (n === 'katapult') {
-    const s = KATA, e = EASE.out(k); q.f = 1; q.x = lerp(s.x, TX, EASE.sanft(k)) - 88 * sin(PI * k); q.y = lerp(s.y, landePunkt(4).y - FUSS, e) - 150 * sin(PI * k ** 1.4); q.s = 1 + .42 * sin(PI * k); q.tief = 1;
-    const v = clamp((k - .12) / .8), tu = buckel(.08, .24, .72, .94, k); q.r = TAU * 2 * lerp(v, EASE.sanft(v), .6); q.H = mix(mix([[-20, -130], [26, -132], [-14, 74], [10, 76]], HOCKE(1), tu), [[-46, -92], [58, -60], [-19, 66], [17, 68]], glatt(.72, 1, k)); q.l = .5 * tu; q.k = .3 * tu; q.m = 'lach'; q.off = [1, 1];
+    const s = KATA, p = landePunkt(4); q.f = 1; q.x = lerp(s.x, TX, EASE.sanft(k)) - 88 * sin(PI * k); q.y = lerp(s.y, p.y - FUSS, EASE.out(k)) - 150 * sin(PI * k ** 1.4) ** 1.15; q.s = 1 + .42 * sin(PI * k) ** 1.5;
+    const tu = buckel(.12, .3, .66, .92, k); q.r = TAU * 2 * EASE.sanft(clamp((k - .08) / .88)); q.H = mix(mix([[-14, -136], [34, -138], [-14, 90], [8, 92]], KUGEL(1), tu), [[-52, -98], [66, -70], [-20, FUSS - 12], [18, FUSS - 12]], glatt(.66, .98, k)); q.l = .55 * tu; q.k = .25 * tu; q.m = 'strahl'; q.off = [1 - .6 * tu, 1 - .6 * tu]; q.st = 1 + .1 * buckel(0, .06, .16, .32, k) - .06 * tu + .07 * buckel(.7, .82, .9, 1, k); q.fuss = .6 * buckel(0, .1, .86, 1, k);
+    if (k > .88) { const w = glatt(.88, .99, k); q.fix[2] = [TX - 19, p.y - 12, w]; q.fix[3] = [TX + 19, p.y - 12, w]; }
   } else {
     gipfel(q);
-    if (n === 'stern') {                 // wackelig landen, Stern aus dem Sack ziehen, aufstecken
-      const W = [[0, -46, -92], [.2, -20, -60], [.38, -56, -74], [.5, -52, -84], [.72, -8, -132], [.9, 52, -124], [1, 54, -108]]; let j = 0; while (j < W.length - 2 && k > W[j + 1][0]) j++; const u = EASE.sanft(clamp((k - W[j][0]) / (W[j + 1][0] - W[j][0])));
-      if (pt < .3) rudern(q, pt, .7 * (1 - glatt(.08, .3, pt))); q.H[0] = [lerp(W[j][1], W[j + 1][1], u), lerp(W[j][2], W[j + 1][2], u)]; q.eb[0] = k > .22 && k < .68 ? -1 : 1; q.off[0] = 0; q.k = k < .52 ? .1 : -.2; q.l = .04 - .12 * buckel(.2, .36, .5, .64, k) + .12 * glatt(.7, .92, k);
-    } else if (n === 'pause') { q.H[0] = [54 - 14 * k, -108 + 30 * k]; q.k = -.24; q.l = .08; }
-    else if (n === 'blitz') { q.m = 'lach'; const w = glatt(.15, .5, k); q.H[0] = [lerp(40, -62, w), lerp(-78, -104, w)]; q.eb[0] = -1; q.off = [1, 0]; q.k = -.12; }
+    if (n === 'stern') {                 // wackelig landen, Stern aus dem Sack ziehen, ausholen, aufstecken
+      q.y += 22 * buckel(-.02, .06, .1, .3, pt); q.st = 1 - .11 * buckel(-.02, .05, .09, .24, pt) + .05 * buckel(.6, .74, .84, 1, k); if (pt < .34) { const w = q.fix[1]; rudern(q, pt, .75 * (1 - glatt(.1, .32, pt))); q.fix[1] = pt > .2 ? w : null; }
+      q.H[0] = [kurve([[.16, -30], [.36, -58], [.48, -60], [.68, -18], [.8, 26], [.92, 52], [1, 49]], k), kurve([[.16, -40], [.36, -52], [.48, -66], [.68, -128], [.8, -138], [.92, -114], [1, -104]], k)]; q.eb[0] = kurve([[.16, .4], [.36, -1], [.55, -.9], [.72, .2], [.86, 1]], k); q.off[0] = 0;
+      q.k = kurve([[.2, 0], [.42, .16], [.6, -.1], [.85, -.26]], k); q.l = kurve([[.2, 0], [.42, -.2], [.62, -.16], [.88, .2], [1, .14]], k); q.m = k < .2 ? 'schreck' : k < .52 ? 'froh' : 'anstr'; if (k > .9) q.fix[0] = [...STERNGRIFF, glatt(.9, .98, k)];
+    } else if (n === 'pause') { q.H[0] = [49, -104]; q.fix[0] = [...STERNGRIFF, 1]; q.k = -.24; q.l = .13; }
+    else if (n === 'blitz') { q.m = 'strahl'; const w = glatt(.06, .5, k); q.H[0] = [lerp(49, -70, w), lerp(-104, -112, w)]; q.eb[0] = lerp(1, -.8, w); q.off = [w, 0]; q.k = -.14; q.l = -.12 * w; q.st = 1 + .05 * buckel(.1, .3, .6, 1, k); }
     else {                               // Finale: abwechselnd verbeugen und winken
-      const T = n === 'weit' ? pt : pt + 1.9, c = T % 5.2, w = zeit * 7; q.f = -1; q.m = c > 4.6 ? 'lach' : 'froh'; stand(q, TX, landeY, 0, -1); q.off = [0, 1]; q.H[1] = [-64 + 15 * sin(w), -112 + 5 * cos(w * 2)]; q.H[0] = [-30, -12]; q.k = .08 + .04 * sin(w * .5);
-      verbeuge(q, buckel(.25, .75, 1.35, 1.85, c));
+      const T = n === 'weit' ? pt : pt + 1.9, c = T % 5.2, w = zeit * 6; stand(q, TX, landeY, 1.5 * sin(zeit * 2.4), -1); q.fix[1] = null; q.m = 'strahl'; if (c > 2.4 && c < 4.2) q.m = 'froh'; q.off = [.15, 1]; q.H[1] = [-68 + 17 * sin(w), -114 + 5 * cos(w * 2)]; q.H[0] = [24, 4]; q.k = .06 * sin(w * .5); q.l = .05 * sin(w * .5 + .6);
+      verbeuge(q, kurve([[.3, 0], [.85, 1], [1.25, .97], [1.85, 0]], c));
     }
   }
 }
-function wirfPose(q, t, w) {             // Lasso über dem Kopf wirbeln, dann nach oben schleudern
-  const f = q.f, a = t * 15; q.H[0] = [lerp(f * 30 + 11 * cos(a), f * 56, w), lerp(-122 + 5 * sin(a), -106, w)]; q.H[1] = [lerp(f * 52, f * 40, w), lerp(-40, -24, w)]; q.l = lerp(-f * .1, f * .24, w); q.k = -f * .3; q.off = [w, 0]; q.m = w > .4 ? 'lach' : 'froh';
+function wirfPose(q, k, t0, t1, t2) {    // Lasso wirbeln, weit ausholen, schleudern, überschwingen
+  const f = q.f, a = pt * 19, h = glatt(t0 - .14, t0, k), aus = buckel(t0 - .08, t0 + .04, t0 + .07, t1, k), w = glatt(t0 + .06, t1, k), nachlauf = glatt(t1, t2, k);
+  const wx = f * 30 + 13 * cos(a) * (1 - h), wy = -126 + 6 * sin(a) * (1 - h); q.H[0] = [lerp(lerp(wx, -f * 44, aus), f * lerp(68, 58, nachlauf), w), lerp(lerp(wy, -112, aus), lerp(-110, -92, nachlauf), w)]; q.H[1] = [lerp(f * 58, f * 38, w), lerp(-52, -14, w)];
+  q.l = lerp(-f * .08 - f * .34 * aus, f * lerp(.34, .2, nachlauf), w); q.k = -f * lerp(.22, .3, w); q.off = [.9 * w, .6]; q.eb[0] = lerp(lerp(.6, -.5, aus), 1, w); q.st = 1 + .06 * w * (1 - nachlauf) - .04 * aus; q.m = 'anstr'; q.y += 9 * aus - 4 * w * (1 - nachlauf); fuesse(q, landeXY(q)[0], landeXY(q)[1]);
 }
+const landeXY = q => [(q.fix[2][0] + q.fix[3][0]) / 2 + q.f, q.fix[2][1] + 12];
 let KATA = { x: 0, y: 0 }, weitAb = { ...cam };
-function uebernehme(q, z) { for (const k of ['x', 'y', 'r', 's', 'tief', 'l', 'f', 'k', 'm']) z[k] = q[k]; z.off = q.off.slice(); z.eb = q.eb.slice(); z.fuss = q.fuss.slice(); z.H = q.H.map(p => p.slice()); }
+
+/* ---------- Körpersteuerung ----------
+   Becken: beim Phasenwechsel bleibt die Geschwindigkeit erhalten, die Abweichung klingt gedämpft aus (kein Springen).
+   Brust, Kopf, Arme und Hände folgen dem Becken mit 40 bis 80 ms Verzögerung. */
+function folge(o, ziel, w, dt) { const x = o.x - ziel, t = (o.v + w * x) * dt, e = exp(-w * dt); o.v = (o.v - w * t) * e; o.x = ziel + (x + t) * e; return o.x; }
+const wert = (x = 0) => ({ x, v: 0 });
+const rest = { x: wert(), y: wert(), r: wert(), s: wert() }, tempo = { x: 0, y: 0, r: 0, s: 0 };
+const leib = { l: wert(), k: wert(), st: wert(1), fuss: wert(), H: [0, 1, 2, 3].map(() => [wert(), wert()]), eb: [wert(1), wert(1)], off: [wert(), wert()], w: [0, 0, 0, 0], fx: 1, fest: [], blinz: 1 };
+const MIENEN = {                         // Auge, Lachauge, Braue hoch, Braue zornig, Mund offen, Mund breit, Zähne, Pupille
+  froh: [1, 0, 1, -.16, .5, 1.05, 0, 1], anstr: [.62, 0, -1.5, .4, .42, 1, 1, .95], schreck: [1.35, 0, 5, -.36, 1, .6, 0, .6], strahl: [.2, 1, 3.5, -.12, 1, 1.25, 0, 1]
+};
+const miene = MIENEN.froh.map(v => wert(v)); let wechselNeu = false;
+const DAEMPF = { schwung: 13, landung: 15, spannen: 15, katapult: 18, stern: 15 };
+function fuehreKoerper(dt) {
+  if (wechselNeu) {                      // Übergang: Lage und Tempo der alten Bewegung übernehmen
+    wechselNeu = false; const a = temp, p0 = pt, b = neuePose(); pt += .006; berechnePose(b); pt = p0;
+    for (const c of ['x', 'y', 'r', 's']) { rest[c].x = c === 'r' ? norm(pose.r - a.r) : pose[c] - a[c]; const va = c === 'r' ? norm(b.r - a.r) / .006 : (b[c] - a[c]) / .006; rest[c].v = clamp(tempo[c] - va, -2600, 2600); }
+  }
+  const n = phase < 0 ? 'start' : PHASEN[phase].n, w = DAEMPF[n] || 11, a = { x: pose.x, y: pose.y, r: pose.r, s: pose.s }, d = max(dt, .001);
+  for (const c of ['x', 'y', 'r', 's']) pose[c] = temp[c] + folge(rest[c], 0, w, dt); for (const c of ['x', 'y', 's']) tempo[c] = (pose[c] - a[c]) / d; tempo.r = norm(pose.r - a.r) / d;
+  pose.f = temp.f; pose.tief = temp.tief;
+  const L = leib; const seite = temp.f * L.fx; pose.l = folge(L.l, temp.l * seite, 44, dt); pose.k = folge(L.k, temp.k * seite, 32, dt); pose.st = clamp(folge(L.st, temp.st, 42, dt), .86, 1.13); folge(L.fuss, temp.fuss, 26, dt);
+  // Umdrehen über die Vorderansicht; beim Seitenwechsel tauschen nah und fern die Rollen
+  const vor = L.fx < 0 ? -1 : 1; L.fx += clamp(pose.f - L.fx, -dt * 8.5, dt * 8.5); if ((L.fx < 0 ? -1 : 1) !== vor) { for (const o of [L.H, L.eb, L.off]) [o[0], o[1]] = [o[1], o[0]]; [L.H[2], L.H[3]] = [L.H[3], L.H[2]]; [L.w[0], L.w[1], L.w[2], L.w[3]] = [L.w[1], L.w[0], L.w[3], L.w[2]]; L.fest = [1, 0, 3, 2].map(i => L.fest[i]); }
+  for (let i = 0; i < 4; i++) {
+    const j = zielIndex(i), f = temp.fix[j], om = i < 2 ? 27 : 32; folge(L.H[i][0], temp.H[j][0], om, dt); folge(L.H[i][1], temp.H[j][1], om, dt);
+    if (i < 2) { folge(L.eb[i], temp.eb[j], 20, dt); folge(L.off[i], temp.off[j], 26, dt); }
+    const z = f ? f[2] : 0; L.w[i] = z > L.w[i] ? min(z, L.w[i] + dt * 16) : max(z, L.w[i] - dt * 9); const h = [L.H[i][0].x, L.H[i][1].x];
+    if (f) L.fest[i] = f; const g0 = L.fest[i], m = glatt(0, 1, L.w[i]); if (m > 0 && g0) { const p = zuKoerper(pose, g0[0], g0[1]); h[0] = lerp(h[0], p[0], m); h[1] = lerp(h[1], p[1], m); } pose.H[i] = h;
+  }
+  MIENEN[temp.m].forEach((v, i) => folge(miene[i], v, 24, dt)); const b = zeit % 3.3; L.blinz = 1 - buckel(0, .06, .08, .16, b) - buckel(.3, .35, .37, .44, zeit % 9.9 - 3.3);
+}
+const zielIndex = i => (leib.fx < 0 ? -1 : 1) === (temp.f < 0 ? -1 : 1) ? i : i ^ 1;
+function handWelt(j) { const i = zielIndex(j); return zurWelt(pose, pose.H[i]); }
+function ruhe() {                        // Figur ohne Übergang in die aktuelle Pose stellen
+  berechnePose(temp); wechselNeu = false; for (const c of ['x', 'y', 'r', 's']) { rest[c].x = rest[c].v = tempo[c] = 0; pose[c] = temp[c]; } leib.fx = temp.f; leib.fest = [];
+  for (const [o, v] of [[leib.l, temp.l], [leib.k, temp.k], [leib.st, temp.st], [leib.fuss, temp.fuss]]) { o.x = v; o.v = 0; } for (let i = 0; i < 4; i++) { for (const c of [0, 1]) { leib.H[i][c].x = temp.H[i][c]; leib.H[i][c].v = 0; } leib.w[i] = temp.fix[i] ? temp.fix[i][2] : 0; if (i < 2) { leib.eb[i].x = temp.eb[i]; leib.off[i].x = temp.off[i]; } }
+  MIENEN[temp.m].forEach((v, i) => { miene[i].x = v; miene[i].v = 0; }); for (const n in nach) nach[n].w = nach[n].v = 0; spur.length = 0; fuehreKoerper(0);
+}
 function wechsel(i) {
-  uebernehme(pose, alt); alt.r = norm(alt.r); misch = 0; phase = i; pt = 0; const P = PHASEN[i], n = P.n; mischD = { schwung: .14, landung: .1, spannen: .1, katapult: .06, stern: .1, weit: .35, ende: .01 }[n] || .22;
+  phase = i; pt = 0; wechselNeu = true; const P = PHASEN[i], n = P.n;
   if (n === 'wurf') { lasso.i = 0; lasso.t = 0; lasso.dran = true; lasso.wirbel = 1; }
   if (n === 'schwung') { lasso.t = 1; lasso.dran = true; lasso.los = 0; ton('wurf'); if (P.i) landeast[P.i - 1].vw -= landeast[P.i - 1].s * 3; }
-  if (n === 'landung' || n === 'spannen') { const a = landeast[P.i]; a.vw += a.s * 3.6; schneefall(a.x + a.s * a.D, a.y, 26); ton('landung'); }
-  if (n === 'katapult') { const a = landeast[3]; KATA = { x: pose.x, y: pose.y }; a.vw = -a.s * 15; schneefall(a.x + a.s * a.D, a.y - 20, 40); for (let j = 0; j < 26; j++) funke(pose.x, pose.y + 40, .5); ton('katapult'); }
-  if (n === 'stern') { const a = landeast[4]; a.vw += a.s * 2.6; schneefall(TX, a.y, 18); ton('landung'); }
+  if (n === 'landung' || n === 'spannen') { const a = landeast[P.i]; a.vw += a.s * 3.6; schneefall(a.x + a.s * a.D, a.y, 9); woelkchen(a.x + a.s * a.D, a.y); ton('landung'); }
+  if (n === 'katapult') { const a = landeast[3]; KATA = { x: pose.x, y: pose.y }; a.vw = -a.s * 15; schneefall(a.x + a.s * a.D, a.y - 20, 24); woelkchen(a.x + a.s * a.D, a.y); ton('katapult'); }
+  if (n === 'stern') { const a = landeast[4]; a.vw += a.s * 2.6; schneefall(TX, a.y, 8); woelkchen(TX, a.y); ton('landung'); }
   if (n === 'pause') { sternDa = true; sternHand = false; ton('stern'); }
   if (n === 'blitz') { blitz = 1; allesAn(); for (let j = 0; j < 130; j++) funke(0, -GIPFEL - 36, 1); ton('finale'); }
   if (n === 'weit') weitAb = { ...cam };
@@ -738,20 +667,18 @@ function funke(x, y, st) { if (teilchen.length > 260) return; const w = Math.ran
    8  SIMULATION
    ===================================================================== */
 // Alles, was nachschwingt: w Winkel, v Geschwindigkeit
-const nach = { schossh: { w: 0, v: 0 }, schossv: { w: 0, v: 0 }, bart: { w: 0, v: 0 }, schnauz: { w: 0, v: 0 }, hut: { w: 0, v: 0 }, glocke: { w: 0, v: 0 }, sack: { w: 0, v: 0 } };
-let fx = 1, wurfTakt = 0, klang = 0;
+const nach = {}; for (const n of ['schossh', 'schossv', 'bart', 'schnauz', 'hut', 'glocke', 'sack', 'kugeln']) nach[n] = { w: 0, v: 0 };
+let wurfTakt = 0, klang = 0, federRest = 0;
+const FEST = 1 / 240;                    // fester Zeitschritt der Federn
 function feder(o, ziel, k, c, grenze, dt) { o.v += (k * (ziel - o.w) - c * o.v) * dt; o.w += o.v * dt; if (abs(o.w) > grenze) { o.w = clamp(o.w, -grenze, grenze); o.v *= -.2; } }
 function schritt(dt) {
   zeit += dt; if (phase >= 0) { pt += dt; while (pt >= PHASEN[phase].d) { const r = pt - PHASEN[phase].d; wechsel(phase + 1); pt = r; } }
-  berechnePose(temp); misch = min(1, misch + dt / mischD); const m = EASE.sanft(misch), x0 = pose.x, y0 = pose.y, r0 = pose.r;
-  const P = phase >= 0 ? PHASEN[phase] : null, ge = P ? P.n : 'start', k = P ? clamp(pt / P.d) : 0; uebernehme(temp, pose);
-  if (m < 1) { const zr = abs(temp.r - alt.r) > PI ? alt.r + TAU * Math.round((temp.r - alt.r) / TAU) : alt.r; for (const q of ['x', 'y', 's', 'l', 'k']) pose[q] = lerp(alt[q], temp[q], m); pose.r = lerp(zr, temp.r, m); pose.H = mix(alt.H, temp.H, m); for (const j of [0, 1]) pose.fuss[j] = lerp(alt.fuss[j], temp.fuss[j], m); }
-  fx += clamp(pose.f - fx, -dt * 17, dt * 17);
+  berechnePose(temp); const r0 = pose.r, P = phase >= 0 ? PHASEN[phase] : null, ge = P ? P.n : 'start', k = P ? clamp(pt / P.d) : 0; fuehreKoerper(dt);
   // Lasso: wirbeln, werfen, loslassen
   if (ge === 'wurf') { lasso.wirbel = 1 - glatt(.62, .7, k); if (k > .66) { if (!lasso.t) { ton('wurf'); lasso.i = 0; } lasso.t = min(1, lasso.t + dt / .27); } }
   if (ge === 'landung') { if (pt > .52 && pt < .64) { lasso.i = P.i + 1; lasso.t = 0; lasso.dran = true; lasso.wirbel = 1; } else if (pt >= .64) { lasso.wirbel = 0; if (!lasso.t) ton('wurf'); lasso.t = min(1, lasso.t + dt / .17); } }
   if (ge === 'schwung' && k >= LOS && lasso.dran) {
-    lasso.dran = false; const z = ZUEGE[P.i], w = zurWelt(pose, pose.H[1]); if (!z.hinten) reste.push({ ax: z.A.x, ay: z.A.y, x: w.x, y: w.y, zx: z.A.x + halbeBreite(z.ha) * .62, zy: z.A.y + 74, t: 0 }); else reste.push({ ax: z.A.x - 72, ay: z.A.y, x: z.A.x - 40, y: z.A.y + 160, zx: z.A.x - halbeBreite(z.ha) * .9, zy: z.A.y + 66, t: 0 });
+    lasso.dran = false; const z = ZUEGE[P.i], w = handWelt(1); if (!z.hinten) reste.push({ ax: z.A.x, ay: z.A.y, x: w.x, y: w.y, zx: z.A.x + halbeBreite(z.ha) * .62, zy: z.A.y + 74, t: 0 }); else reste.push({ ax: z.A.x - 72, ay: z.A.y, x: z.A.x - 40, y: z.A.y + 160, zx: z.A.x - halbeBreite(z.ha) * .9, zy: z.A.y + 66, t: 0 });
   }
   for (const r of reste) r.t = min(1, r.t + dt / .8);
   // Landeäste: gedämpfte Federn, der letzte wird gespannt und schnellt zurück
@@ -768,22 +695,164 @@ function schritt(dt) {
   glanz += ((phase >= ERSTRAHLT ? 1 : 0) - glanz) * (1 - exp(-3.2 * dt)); blitz = max(0, blitz - dt * 1.25);
   if (ge === 'blitz' || ge === 'weit') { if (Math.random() < dt * 60) funke((Math.random() - .5) * 60, -GIPFEL - 30, .5); if (Math.random() < dt * 40) { const y = -GIPFEL * (.35 + Math.random() * .6); funke((Math.random() * 2 - 1) * halbeBreite(-y), y, .25); } }
   else if (ge === 'ende' && Math.random() < dt * 5) funke((Math.random() - .5) * 40, -GIPFEL - 34, .22);
-  else if (ge === 'katapult' && Math.random() < dt * 70) funke(pose.x, pose.y + 20, .16);
+  else if (ge === 'katapult' && Math.random() < dt * 24) funke(pose.x, pose.y + 20, .16);
   for (const t of teilchen) { t.l -= dt; t.vy += (t.a ? 230 : 300) * dt; const b = exp(-(t.a ? 1.1 : 1.6) * dt); t.vx *= b; t.vy *= b; t.x += t.vx * dt; t.y += t.vy * dt; } teilchen = teilchen.filter(t => t.l > 0);
-  // Mantel, Bart, Mütze, Glocke und Sack folgen verzögert (Fahrtwind, Schwerkraft, Drehimpuls)
-  if (m > .02 || phase < 0) {
-    const d = max(dt, .001), vx = clamp((pose.x - x0) / d, -1400, 1400), vy = clamp((pose.y - y0) / d, -1400, 1400), rv = clamp((pose.r - r0) / d, -14, 14), c = cos(pose.r), s = sin(pose.r), lx = vx * c + vy * s, ly = -vx * s + vy * c, g0 = norm(-pose.r), hoch = clamp(ly * .0009, 0, .8) * -pose.f;
-    const zug = lx * .00125 - rv * .05, fahne = clamp(g0 * .45 + zug, -1, 1);
-    feder(nach.schossh, fahne + max(0, hoch * -pose.f) * pose.f + .02 * sin(zeit * 2), 74, 7, .95, dt); feder(nach.schossv, fahne * .6, 90, 8, .7, dt);
-    feder(nach.bart, clamp((g0 - pose.l - pose.k) * .3 + zug * .55, -.5, .5), 120, 7, .42, dt); feder(nach.schnauz, clamp(zug * .3 - rv * .01, -.3, .3), 210, 7, .3, dt);
-    feder(nach.hut, clamp(-zug * .3 - pose.l * .08, -.3, .3), 95, 6, .3, dt); feder(nach.sack, clamp(zug * .22 + (g0 - pose.l) * .12, -.3, .3), 80, 7, .3, dt);
-    feder(nach.glocke, clamp(g0 - pose.l - pose.k + zug * 1.3, -2.2, 2.2), 62, 2.6, 2.4, dt);
+  for (const w of wolken) { w.t += dt / .75; w.x += w.vx * dt; w.y += w.vy * dt; w.vx *= exp(-3.4 * dt); w.vy *= exp(-2 * dt); } wolken = wolken.filter(w => w.t < 1);
+  if (fliegt && pose.tief > .1) { spur.push({ x: pose.x, y: pose.y, t: zeit }); while (spur.length && zeit - spur[0].t > .2) spur.shift(); } else spur.length = 0;
+  // Mantelsaum, Bart, Mütze, Glocke, Sack und Kugeln: gedämpfte Federn mit festem Zeitschritt
+  const c = cos(pose.r), si = sin(pose.r), vx = clamp(tempo.x, -1400, 1400), vy = clamp(tempo.y, -1400, 1400), rv = clamp(tempo.r, -14, 14), lx = vx * c + vy * si, ly = -vx * si + vy * c, g0 = norm(-pose.r), zug = lx * .0011 - rv * .045, fahne = clamp(g0 * .4 + zug, -1, 1), auftrieb = clamp(ly * .0009, 0, .8) * pose.f;
+  federRest = min(federRest + dt, .05); while (federRest >= FEST) {
+    federRest -= FEST; feder(nach.schossh, fahne + auftrieb, 95, 9, 1, FEST); feder(nach.schossv, fahne * .6 - auftrieb * .4, 110, 10, .7, FEST); feder(nach.kugeln, fahne * 1.1 - pose.l * .3, 85, 4, 1.1, FEST);
+    feder(nach.bart, clamp((g0 - pose.l - pose.k) * .3 + zug * .6, -.6, .6), 130, 8, .6, FEST); feder(nach.schnauz, clamp(zug * .4 - rv * .012, -.4, .4), 210, 8, .4, FEST);
+    feder(nach.hut, clamp(-zug * .75 - pose.l * .22 + g0 * .12, -.75, .75), 90, 7, .85, FEST); feder(nach.sack, clamp(zug * .3 + (g0 - pose.l) * .16, -.4, .4), 75, 7, .42, FEST);
+    feder(nach.glocke, clamp(g0 - pose.l - pose.k + zug * 1.3, -2.2, 2.2), 62, 3, 2.4, FEST);
   }
   // Kamera
   const z = kameraZiel(), ra = { start: 6, gruss: 4.5, wurf: 4.5, weit: 2.6, ende: 2.6, schwung: 7, landung: 7, spannen: 5, katapult: 8, stern: 4.5 }[ge] || 5, q = 1 - exp(-ra * dt);
   if (ge === 'anflug') { const e = EASE.inOut(k), A = ganzCam(), lz = exp(lerp(Math.log(A.z), Math.log(1.3), e)), u = (1 / A.z - 1 / lz) / (1 / A.z - 1 / 1.3); cam.z = lz; cam.x = lerp(A.x, -118, u); cam.y = lerp(A.y, -190, u); cam.r = 0; }
   else if (ge === 'weit') { const A = weitAb, lz = exp(lerp(Math.log(A.z), Math.log(z.z), EASE.inOut(k))), u = (1 / A.z - 1 / lz) / (1 / A.z - 1 / z.z); cam.z = lz; cam.x = lerp(A.x, z.x, u); cam.y = lerp(A.y, z.y, u); cam.r = A.r * (1 - u); }
   else { cam.x += (z.x - cam.x) * q; cam.y += (z.y - cam.y) * q; cam.z = exp(lerp(Math.log(cam.z), Math.log(z.z), 1 - exp(-ra * .7 * dt))); cam.r += (z.r - cam.r) * (1 - exp(-4 * dt)); }
+}
+
+/* =====================================================================
+   3b  RAUHNACHT-RUDI – aus einem Guss gezeichnet
+   Jede Form entsteht in jedem Bild neu als geschlossene Bézier-Kurve um das unsichtbare Skelett.
+   Durchgang 1 zeichnet alle Formen als gemeinsame Tusche-Silhouette, Durchgang 2 legt die Farbflächen darüber.
+   Alles wird mit Blick nach rechts (+x) konstruiert und beim Zeichnen gespiegelt.
+   ===================================================================== */
+const RUDI = {                           // Grundton, harter Schatten, Glanzlicht
+  mantel: ['#74306a', '#4a1d50', '#a35d98'], senf: ['#dba035', '#a56d25', '#f8cf72'], fell: ['#f3e6ca', '#c4ab90', '#fffdf4'], filz: ['#b23f2d', '#782327', '#de7455'],
+  haut: ['#ecaa80', '#c4775a', '#ffd2ac'], nase: ['#df4a3a', '#a92a30', '#ff9e82'], silber: ['#e9edf5', '#a9b5cd', '#ffffff'], hose: ['#52635a', '#323f41', '#7d9180'],
+  stiefel: ['#8a4f2c', '#56301f', '#c4834e'], handschuh: ['#c67d3b', '#8a4c25', '#f0b36c'], jute: ['#bd9660', '#836241', '#e2c08a'], messing: ['#e6b245', '#a5722a', '#fff0a8'], rot: ['#bb2a43', '#7a1832', '#ea6a78'], blau: ['#6398c8', '#38608f', '#c0e2fa']
+};
+const RUDIFERN = {}; for (const n in RUDI) RUDIFERN[n] = RUDI[n].map(f => mische(f, '#161238', .3));
+let gang = 2, LK = LICHT;                // Durchgang, Lichtrichtung im Körpersystem
+function form(P, farbe, w = 9, rand = 1.7) {
+  if (gang === 1) { g.lineWidth = 8.4; g.strokeStyle = g.fillStyle = TUSCHE; g.stroke(P); g.fill(P); return; }
+  if (rand) { g.lineWidth = rand * 2; g.strokeStyle = TUSCHE; g.stroke(P); } g.fillStyle = farbe[0]; g.fill(P);
+  if (w && P.viel) { g.save(); g.clip(P); g.fillStyle = farbe[1]; g.fill(P); g.translate(LK[0] * w, LK[1] * w); g.fillStyle = farbe[0]; g.fill(P); g.restore(); return; }   // Form aus vielen Bögen
+  if (w) { sichel(g, P, LK[0] * w, LK[1] * w, farbe[1]); sichel(g, P, -LK[0] * w * .3, -LK[1] * w * .3, farbe[2]); }
+}
+const falte = (...a) => { if (gang === 2) strich(g, ...a); };
+function rund(P0) {                      // geschlossene Catmull-Rom-Kurve als Bézier
+  const n = P0.length, P = new Path2D(); P.moveTo(P0[0][0], P0[0][1]);
+  for (let i = 0; i < n; i++) { const a = P0[(i + n - 1) % n], b = P0[i], c = P0[(i + 1) % n], d = P0[(i + 2) % n]; P.bezierCurveTo(b[0] + (c[0] - a[0]) / 6, b[1] + (c[1] - a[1]) / 6, c[0] - (d[0] - b[0]) / 6, c[1] - (d[1] - b[1]) / 6, c[0], c[1]); } P.closePath(); return P;
+}
+// Gliedmaße: Umriss entlang einer gebogenen Mittellinie, r = Halbmesser am Anfang, in der Mitte und am Ende
+function schlauch(A, C, B, r, n = 16, kappe = 1) {
+  const M = [], L = [], R = []; for (let i = 0; i <= n; i++) { const t = i / n, u = 1 - t, x = u * u * A[0] + 2 * u * t * C[0] + t * t * B[0], y = u * u * A[1] + 2 * u * t * C[1] + t * t * B[1]; let dx = u * (C[0] - A[0]) + t * (B[0] - C[0]), dy = u * (C[1] - A[1]) + t * (B[1] - C[1]); const l = hypot(dx, dy) || 1; dx /= l; dy /= l; const q = u * u * r[0] + 2 * u * t * (2 * r[1] - (r[0] + r[2]) / 2) + t * t * r[2]; M.push([x, y, dx, dy, q]); L.push([x + dy * q, y - dx * q]); R.push([x - dy * q, y + dx * q]); }
+  const e = M[n], a = M[0], K = [...L, [e[0] + (e[2] * .8 + e[3] * .6) * e[4], e[1] + (e[3] * .8 - e[2] * .6) * e[4]], [e[0] + e[2] * e[4], e[1] + e[3] * e[4]], [e[0] + (e[2] * .8 - e[3] * .6) * e[4], e[1] + (e[3] * .8 + e[2] * .6) * e[4]], ...R.slice().reverse(), [a[0] - (a[2] * .8 * kappe + a[3] * .6) * a[4], a[1] - (a[3] * .8 * kappe - a[2] * .6) * a[4]], [a[0] - a[2] * a[4] * kappe, a[1] - a[3] * a[4] * kappe], [a[0] - (a[2] * .8 * kappe - a[3] * .6) * a[4], a[1] - (a[3] * .8 * kappe + a[2] * .6) * a[4]]];
+  const P = new Path2D(), m = K.length; P.moveTo((K[m - 1][0] + K[0][0]) / 2, (K[m - 1][1] + K[0][1]) / 2); for (let i = 0; i < m; i++) { const p = K[i], q = K[(i + 1) % m]; P.quadraticCurveTo(p[0], p[1], (p[0] + q[0]) / 2, (p[1] + q[1]) / 2); } P.closePath(); return { P, M, L, R };
+}
+function saumlinie(K, von, bis, w, M) {  // Tuschelinie entlang einer Seite, an den Enden auslaufend; Falteninneres bleibt frei
+  if (gang === 1) return; K = K.slice(von, bis + 1).filter(p => M.every(m => hypot(p[0] - m[0], p[1] - m[1]) > m[4] - 1.2)); von = 0; bis = K.length - 1; if (bis < 2) return; const a = [], b = [], n = bis - von; for (let i = von; i <= bis; i++) { const p = K[i], q = K[min(bis, i + 1)], o = K[max(von, i - 1)], dx = q[0] - o[0], dy = q[1] - o[1], l = hypot(dx, dy) || 1, d = w * .5 * min(1, (i - von) / n * 3.5); a.push([p[0] - dy / l * d, p[1] + dx / l * d]); b.unshift([p[0] + dy / l * d, p[1] - dx / l * d]); }
+  g.beginPath(); for (const p of a.concat(b)) g.lineTo(p[0], p[1]); g.fillStyle = TUSCHE; g.fill();
+}
+function flausch(K, r, ab) {             // Schaffell: Bogenkante entlang einer Linie
+  const P = new Path2D(); let l = 0; const S = [0]; for (let i = 1; i < K.length; i++) S.push(l += hypot(K[i][0] - K[i - 1][0], K[i][1] - K[i - 1][1])); const n = max(2, Math.round(l / ab));
+  for (let j = 0, i = 1; j <= n; j++) { const s = l * j / n; while (i < K.length - 1 && S[i] < s) i++; const t = clamp((s - S[i - 1]) / (S[i] - S[i - 1] || 1)), x = lerp(K[i - 1][0], K[i][0], t), y = lerp(K[i - 1][1], K[i][1], t), q = r * (j % 2 ? 1 : .88); P.moveTo(x + q, y); P.arc(x, y, q, 0, TAU); } P.viel = true; return P;
+}
+const bogen = (A, C, B, n = 10) => Array.from({ length: n + 1 }, (_, i) => { const t = i / n, u = 1 - t; return [u * u * A[0] + 2 * u * t * C[0] + t * t * B[0], u * u * A[1] + 2 * u * t * C[1] + t * t * B[1]]; });
+const dreh = (x, y, w) => [x * cos(w) - y * sin(w), x * sin(w) + y * cos(w)];
+// Knick eines Glieds: seite blendet stufenlos zwischen beiden Beugerichtungen
+function knick(A, B, l1, l2, seite) {
+  let dx = B[0] - A[0], dy = B[1] - A[1], d = hypot(dx, dy) || .01; const m = l1 + l2 - 1; if (d > m) { B = [A[0] + dx * m / d, A[1] + dy * m / d]; dx *= m / d; dy *= m / d; d = m; }
+  const a = clamp((l1 * l1 - l2 * l2 + d * d) / (2 * d), -l1, l1), h = sqrt(max(0, l1 * l1 - a * a)) * seite; dx /= d; dy /= d; const E = [A[0] + dx * a - dy * h, A[1] + dy * a + dx * h], mx = (A[0] + B[0]) / 2, my = (A[1] + B[1]) / 2; return { E, C: [mx + (E[0] - mx) * 1.55, my + (E[1] - my) * 1.55], B };
+}
+const ARM = [41, 40], BEIN = [44, 46];
+function hand(B, w, offen, fr, spiegel) {   // großer Fäustling mit weichen Fingern, von Faust bis gespreizt
+  g.save(); g.translate(B[0], B[1]); g.rotate(w); g.scale(1, spiegel); const P = new Path2D(); P.viel = true; const kap = (x, y, a, l, r) => { const c = cos(a), s = sin(a); P.moveTo(x + cos(a + PI / 2) * r, y + sin(a + PI / 2) * r); P.arc(x, y, r, a + PI / 2, a + PI * 1.5); P.arc(x + c * l, y + s * l, r, a - PI / 2, a + PI / 2); P.closePath(); };
+  kap(6, 0, 0, 9, 11.5); for (let i = 0; i < 4; i++) { const t = i - 1.5; kap(15, t * 5.6, t * .27 * offen, lerp(5, 17 - abs(t) * 1.8, offen), 4.6); } kap(6, -8, lerp(-.25, -1.02, offen), lerp(12, 16, offen), 5);
+  form(P, fr, 7); if (gang === 2) for (let i = 0; i < 3; i++) { const t = i - 1; strich(g, 13 + 3 * offen, t * 5.6, 17, t * 5.9, lerp(23, 22, offen), t * lerp(5.8, 7, offen), 1.5); } g.restore();
+}
+function stiefel(T, w, fr) {             // Schnabelstiefel, Schaft wächst aus dem Hosenbein
+  const n = T.M.length - 1, e = T.M[n], k = Math.round(n * .66), p = (x, y) => { const q = dreh(x, y, w); return [e[0] + q[0], e[1] + q[1]]; }, m = T.M[k], sx = (a, q) => [m[0] + m[3] * q * a, m[1] - m[2] * q * a];
+  form(rund([sx(1, 13.5), p(12, -7), p(20, -1), p(28, 0), p(33, -6), p(32, -15), p(39, -18), p(44, -7), p(39, 6), p(28, 12), p(8, 12.5), p(-12, 12), p(-15, 2), p(-12, -9), sx(-1, 13.5)]), fr.stiefel, 9);
+  if (gang === 2) { const a = p(9, -3), b = p(16, 3), c = p(23, 3); strich(g, a[0], a[1], b[0], b[1], c[0], c[1], 1.8); } const a = sx(1, 15), b = sx(-1, 15); form(flausch(bogen(a, [m[0] + m[2] * 5, m[1] + m[3] * 5], b, 6), 4.6, 6.5), fr.senf, 0);
+}
+function kopf(N, w, y) {                 // N Halsansatz, w Neigung, y Drehung: 0 von vorn, 1 Dreiviertelansicht
+  g.save(); g.translate(N[0], N[1]); g.rotate(w); const alt = LK; LK = dreh(LK[0], LK[1], -w); const M = miene.map(o => o.x), F = RUDI, d = y * 7, bs = nach.bart.w * leib.richt, hs = nach.hut.w * leib.richt;
+  if (gang === 1 || true) form(rund([[-25, -52], [-31, -36], [-28, -20], [-22, -30]]), F.silber, 5);
+  form(rund([[-26, -50], [-28, -30], [-22, -8], [2, 3], [24, -8], [28 + d * .3, -28], [26, -54], [0, -60]]), F.haut, 8, 0);
+  if (gang === 2) { g.fillStyle = '#e47f66'; for (const x of [-15 + d, 17 + d * .8]) { g.beginPath(); g.ellipse(x, -20, 7 * (x > 12 ? 1 - .3 * y : 1), 5, 0, 0, TAU); g.fill(); } }
+  // Vollbart: Spitze hängt nach
+  const sx = bs * -30, B = (x, yy, t) => [x + sx * t, yy + abs(bs) * -5 * t], bart = rund([[-28, -36], B(-32, -18, .1), B(-28, -4, .3), B(-24, 6, .5), B(-15, 9, .7), B(-10, 19, .9), B(d * .5, 18, 1), B(6 + d * .5, 25, 1), B(12 + d * .4, 17, .95), B(21, 13, .8), B(25, 3, .5), B(31, -5, .3), B(31, -20, .1), [28, -34], [24, -20], [16 + d * .5, -14], [d * .8, -17], [-12 + d * .6, -13], [-21, -20]]);
+  form(bart, F.silber, 9); falte(-23, -10, -20 + sx * .4, 0, -12 + sx * .7, 4, 1.8, '#73819f'); falte(-8 + sx * .5, 5, -5 + sx * .8, 12, 1 + sx, 15, 1.7, '#73819f'); falte(20 + sx * .5, 2, 17 + sx * .7, 8, 12 + sx * .9, 11, 1.7, '#73819f');
+  if (gang === 2) {
+    // Mund
+    const mx = d * .85 + 1, br = 10.5 * M[5], ho = 2 + 13 * M[4], my = -5; const U = new Path2D(); U.moveTo(mx - br, my - 1); U.quadraticCurveTo(mx, my + (M[7] < .8 ? -5 : 3), mx + br, my - 1); U.bezierCurveTo(mx + br * .9, my + ho * 1.15, mx - br * .9, my + ho * 1.15, mx - br, my - 1); U.closePath(); g.fillStyle = '#4f101d'; g.strokeStyle = TUSCHE; g.lineWidth = 2.4; g.stroke(U); g.fill(U);
+    g.save(); g.clip(U); g.fillStyle = '#e06a62'; g.beginPath(); g.ellipse(mx + 1, my + ho * .95, br * .62, ho * .34, 0, 0, TAU); g.fill(); g.fillStyle = '#fff6e4'; const z = lerp(M[7] < .8 ? 0 : 5, 14, clamp(M[6])); g.fillRect(mx - br, my - 4, br * 2, z); if (M[6] > .5) { g.fillStyle = TUSCHE; g.fillRect(mx - br, my + 2.6, br * 2, 1.2); for (let i = -1; i < 2; i++) g.fillRect(mx + i * br * .45 - .5, my - 4, 1, 12); } g.restore();
+    // Augen und Brauen
+    for (const s of [-1, 1]) { const x = s * 9.5 * (s > 0 ? 1 - .12 * y : 1) + d, yy = -29.5, lach = clamp(M[1] * 1.6 - .5), o = clamp(M[0], 0, 1.6) * leib.blinz * (1 - lach), rx = 6.8 * (s > 0 ? 1 - .14 * y : 1), ry = 7.4 * o;
+      if (ry > 1.3) { g.beginPath(); g.ellipse(x, yy, rx, ry, 0, 0, TAU); g.fillStyle = '#fff'; g.fill(); g.save(); g.clip(); g.fillStyle = TUSCHE; g.beginPath(); g.ellipse(x + 1.6 * y, yy + .4, 3.5 * M[7], 4.1 * M[7], 0, 0, TAU); g.fill(); g.fillStyle = '#fff'; g.beginPath(); g.arc(x + 1.6 * y - 1.2, yy - 1.3, 1.2 * M[7], 0, TAU); g.fill(); g.restore(); g.lineWidth = 1.5; g.strokeStyle = TUSCHE; g.beginPath(); g.ellipse(x, yy, rx, ry, 0, 0, TAU); g.stroke(); strich(g, x - rx - 1, yy - ry * .35, x, yy - ry * 1.75, x + rx + 1, yy - ry * .35, 2.8); }
+      else { const c = lach > .3 ? -9 : 4; strich(g, x - rx - .5, yy + (c < 0 ? 3 : 0), x, yy + c, x + rx + .5, yy + (c < 0 ? 3 : 0), 3.8); }
+      if (lach > .5) { const q = s * (rx + 4) + x; strich(g, q, yy - 1, q + s * 2, yy - 2, q + s * 4, yy - 4, 1.5); strich(g, q, yy + 2, q + s * 2, yy + 2, q + s * 4, yy + 2, 1.5); }
+      g.save(); g.translate(x - s, -40.5 - M[2]); g.rotate(s * -M[3]); form(rund([[-9, 3], [-7, -3], [0, -5.5], [8, -3], [10, 3], [0, .5]]), F.silber, 0, 1.3); g.restore(); }
+  }
+  // Zwirbelbart: Enden schwingen gegenläufig nach
+  const zw = nach.schnauz.w * leib.richt, mx = d * 1.05, my = -11.5; for (const s of [-1, 1]) { g.save(); g.translate(mx, my); g.rotate(zw * s * .8 + zw * .6); g.scale(s * (s > 0 ? 1 - .1 * y : 1), 1); form(rund([[-1, -3], [8, -4], [17, 1], [25, 0], [28, -6], [25, -10], [30, -12], [34, -5], [30, 5], [20, 9], [9, 7], [-1, 4]]), F.silber, 4, 1.5); if (gang === 2) strich(g, 4, 1, 13, 4, 23, 4, 1.4, '#73819f'); g.restore(); }
+  if (gang === 2) form(kreis(mx + 1, -19.5, 8.6 + y, 7.4), F.nase, 6, 1.6);
+  // Filzmütze: eine Form, die Spitze kippt verzögert
+  const a1 = -.12 + hs * .35, a2 = -.62 + hs * 1.25, C = [sin(a1) * 38 + d * .2, -55 - cos(a1) * 38], T = [C[0] + sin(a2) * 34, C[1] - cos(a2) * 34], H = schlauch([d * .3, -53], C, T, [26, 15, 4.5], 16, .1); form(H.P, F.filz, 13); falte(...H.L[9], C[0] + 4, C[1] + 16, ...H.M[11], 2.2); falte(...H.R[6], C[0], C[1] + 34, ...H.M[7], 2);
+  if (gang === 2) { const l = H.L[5], r = H.R[5], m = H.M[5]; for (const [b, f] of [[11, TUSCHE], [7.5, F.senf[0]]]) { g.save(); g.clip(H.P); g.beginPath(); g.moveTo(...l); g.quadraticCurveTo(m[0], m[1] + 8, ...r); g.lineWidth = b; g.strokeStyle = f; g.stroke(); g.restore(); } }
+  form(flausch(bogen([-29, -51], [d * .4, -46], [30, -52]), 7.2, 9), F.fell, 5);
+  g.save(); g.translate(T[0], T[1]); g.rotate(clamp(nach.glocke.w, -2.4, 2.4) * leib.richt - 0); form(rund([[-3, -3], [3, -3], [8, 6], [11, 16], [0, 18], [-11, 16], [-8, 6]]), F.messing, 6); form(kreis(0, 19, 3.6), F.messing, 0, 1.4); g.restore(); LK = alt; g.restore();
+}
+function zeichneRudi() {
+  const p = pose, f = leib.fx < 0 ? -1 : 1, y = glatt(0, .9, abs(leib.fx)), F = RUDI, L = leib, m = q => [q[0] * f, q[1]]; leib.richt = f;
+  const l = p.l * f, k = p.k * f, a0 = l * .22, a1 = l * 1.3, P1 = [sin(a0) * 39, -cos(a0) * 39], P2 = [P1[0] + sin(a1) * 37, P1[1] - cos(a1) * 37];
+  // Punkt auf der gebogenen Wirbelsäule: h Höhe über dem Becken (0..74), x seitlich
+  const W = (x, h) => { const t = h / 74, u = 1 - t, bx = 2 * u * t * P1[0] + t * t * P2[0], by = 2 * u * t * P1[1] + t * t * P2[1]; let dx = u * P1[0] + t * (P2[0] - P1[0]), dy = u * P1[1] + t * (P2[1] - P1[1]); const n = hypot(dx, dy) || 1; dx /= n; dy /= n; return [bx - dy * x, by + dx * x]; };
+  const sn = W(lerp(-27, -19, y), 57), sf = W(lerp(27, 24, y), 57), H = p.H.map(m), an = knick(sn, H[0], ...ARM, L.eb[0].x), af = knick(sf, H[1], ...ARM, L.eb[1].x), hn = [lerp(-14, -10, y), 0], hf = [14, -1], bn = knick(hn, H[2], ...BEIN, -1), bf = knick(hf, H[3], ...BEIN, -1);
+  const An = schlauch(sn, an.C, an.B, [19, 14.5, 11]), Af = schlauch(sf, af.C, af.B, [18, 14, 11]), Bn = schlauch(hn, bn.C, bn.B, [18, 15, 12]), Bf = schlauch(hf, bf.C, bf.B, [18, 15, 12]);
+  // Mantel: Kontrollpunkte folgen Schultern, Hüfte und Knien, der Saum schwingt nach
+  const wk = q => atan2(-(q.E[0] - 0), q.E[1]), kn = wk(bn), kf = wk(bf), vorn = min(kn, kf), hint = max(kn, kf), sh = nach.schossh.w * f, sv = nach.schossv.w * f, wv = clamp(vorn * .72 + .16 + sv * .5, -1.55, .5), wh = max(wv + .1, clamp(hint * .35 - .02 + sh, -1.1, 1.15));
+  const HV = dreh(42, 36, wv), HM = dreh(2, 44, (wv + wh) / 2), HH = dreh(-41, 36, wh), hv = dreh(41, 14, wv * .55), hh = dreh(-37, 14, wh * .5), sb = (q, a) => { const e = q.E; return [e[0] * .12 + a[0] * .88, e[1] * .12 + a[1] * .88]; };
+  const mantel = rund([W(-10, 80), sb(an, W(lerp(-36, -32, y), 66)), W(-37, 44), W(-34, 16), hh, HH, HM, HV, hv, W(38 + 5 * y, 18), W(38 + 2 * y, 42), sb(af, W(36, 65)), W(12, 80)]);
+  const saum = bogen(HH, [HM[0] * 2 - (HH[0] + HV[0]) / 2, HM[1] * 2 - (HH[1] + HV[1]) / 2], HV, 12);
+  // Sack: weiche Form, schwingt am Rücken
+  const Z = W(lerp(0, -20, y), 60), sw = l * .7 + nach.sack.w * f, S = (x, yy) => { const q = dreh(lerp((x + 34) * 1.35, x, y), yy, sw); return [Z[0] + q[0], Z[1] + q[1]]; }, bl = nach.sack.w * 14;
+  const sack = rund([S(2, -8), S(-14, -17), S(-32, -14), S(-54, 6), S(-68 - bl, 36), S(-60 - bl, 66), S(-34, 78), S(-8, 66), S(4, 30)]);
+  g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.scale(p.s * f * breit(p.st), p.s * p.st); g.lineJoin = g.lineCap = 'round';
+  const c = cos(p.r), s = sin(p.r); LK = [(LICHT[0] * c + LICHT[1] * s) * f, -LICHT[0] * s + LICHT[1] * c]; const lk = LK;
+  const fuss = i => (lerp(L.fuss.x, 0, 0) - p.r * f * L.w[i]) , arm = (T, K, i, fr) => {
+    const n = T.M.length - 1, e = T.M[n]; form(T.P, fr.mantel, 9, 0); saumlinie(T.L, 4, n - 1, 3, T.M); saumlinie(T.R, 4, n - 1, 3, T.M); if (gang === 2) { const q = T.M[9], v = T.M[7]; strich(g, ...T.R[8], q[0], q[1], ...v.slice(0, 2), 1.7); strich(g, ...T.R[10], ...T.M[11].slice(0, 2), ...T.M[9].slice(0, 2), 1.4); }
+    hand([e[0] + e[2] * 3, e[1] + e[3] * 3], atan2(e[3], e[2]), clamp(L.off[i].x), fr.handschuh, i ? 1 : 1); form(flausch([[e[0] + e[3] * 9, e[1] - e[2] * 9], [e[0] - e[3] * 9, e[1] + e[2] * 9]], 7, 8), fr.fell, 5); };
+  const bein = (T, i, fr) => { form(T.P, fr.hose, 8); if (gang === 2) { g.save(); g.clip(T.P); for (const [j, b, fb] of [[5, 3, fr.senf[0]], [7, 1.6, fr.filz[0]], [9, 3, fr.senf[0]]]) { g.beginPath(); g.moveTo(...T.L[j]); g.quadraticCurveTo(T.M[j][0] + T.M[j][2] * 5, T.M[j][1] + T.M[j][3] * 5, ...T.R[j]); g.lineWidth = b; g.strokeStyle = fb; g.stroke(); } g.restore(); } stiefel(T, lerp(clamp(atan2(T.M[16][3], T.M[16][2]) - PI / 2, -1.1, 1.1) * .7 + L.fuss.x, -p.r * f, glatt(0, 1, L.w[i])), fr); };
+  // Gehobener Arm liegt hinter dem Kopf, damit das Gesicht frei bleibt
+  L.oben = an.B[1] < (L.oben ? -62 : -84); const obenArm = L.oben;
+  const flick = (Q, K) => { if (gang === 1) return; const P = new Path2D(); Q.forEach(q => P.lineTo(...q)); P.closePath(); g.save(); g.clip(K); g.lineWidth = 2.6; g.strokeStyle = TUSCHE; g.stroke(P); g.fillStyle = F.senf[0]; g.fill(P); const mx = Q.reduce((a, q) => a + q[0], 0) / 4, my = Q.reduce((a, q) => a + q[1], 0) / 4; g.beginPath(); Q.forEach((q, i) => { const x = lerp(q[0], mx, .22), z = lerp(q[1], my, .22); i ? g.lineTo(x, z) : g.moveTo(x, z); }); g.closePath(); g.setLineDash([4, 3.4]); g.lineCap = 'butt'; g.lineWidth = 1.5; g.strokeStyle = '#7a4a1c'; g.stroke(); g.setLineDash([]); g.lineCap = 'round'; g.restore(); };
+  for (gang = 1; gang < 3; gang++) {
+    g.save(); if (gang === 1) { const o = dreh(-LICHT[0] * 1.3, -LICHT[1] * 1.3, -p.r); g.translate(o[0] * f, o[1]); }
+    for (const [x, yy, r, fr] of [[-22, -22, 9, F.blau], [-6, -20, 9, F.rot], [-36, -20, 7.5, F.messing]]) form(kreis(...S(x, yy), r), fr, 6);
+    form(sack, F.jute, 15); if (gang === 2) { falte(...S(-24, -10), ...S(-46, 12), ...S(-50, 34), 2.4); falte(...S(-20, 66), ...S(-44, 62), ...S(-56, 46), 2.2); } form(flausch([S(-38, -12), S(-20, -10), S(0, -4)], 5, 7), F.filz, 0);
+    if (y > .35) { bein(Bf, 3, RUDIFERN); arm(Af, af, 1, RUDIFERN); } else bein(Bf, 3, F);
+    bein(Bn, 2, F);
+    form(mantel, F.mantel, 14, 1.5);
+    flick([W(-40, 50), W(-14, 53), W(-11, 30), W(-36, 26)], mantel); flick([W(-6, 24), W(15, 27), W(17, 6), W(-4, 4)], mantel); { const a = (wv + wh) / 2; flick([dreh(-26, 16, wh * .8), dreh(-6, 18, a), dreh(-7, 36, a), dreh(-29, 34, wh)], mantel); flick([dreh(14, 16, wv * .8), dreh(34, 13, wv * .8), dreh(35, 30, wv), dreh(14, 33, wv)], mantel); }
+    if (gang === 2) { const a = W(20 + 3 * y, 58), b = W(27 + 3 * y, 20), e = dreh(22, 36, wv); g.beginPath(); g.moveTo(...a); g.quadraticCurveTo(...W(28 + 4 * y, 40), ...b); g.quadraticCurveTo(...dreh(27, 12, wv * .5), ...e); g.lineWidth = 2; g.strokeStyle = TUSCHE; g.stroke(); for (const h of [44, 27]) { const q = W(26 + 4 * y, h); form(kreis(...q, 3.4), F.messing, 0, 1.3); } const q = W(-16, 74), r = W(18, 12); g.save(); g.clip(mantel); for (const [bb, fb] of [[10.5, TUSCHE], [7, F.stiefel[0]]]) { g.beginPath(); g.moveTo(...q); g.quadraticCurveTo(...W(8, 48), ...r); g.lineWidth = bb; g.strokeStyle = fb; g.stroke(); } g.restore(); }
+    falte(...W(-31, 10), ...dreh(-24, 14, wh * .6), ...dreh(-32, 32, wh), 2.4); falte(...W(4, 2), ...dreh(5, 20, (wv + wh) / 2), ...dreh(3, 38, (wv + wh) / 2), 2.4);
+    form(flausch(saum, 7.6, 9.5), F.fell, 5);
+    // Gürtel mit pendelnden Christbaumkugeln
+    const G0 = W(-36, 9), G1 = W(41 + 3 * y, 9), GC = W(4, -5), gu = bogen(G0, GC, G1, 10); if (gang === 2) { g.save(); g.clip(mantel); for (const [b, fb] of [[16, TUSCHE], [12, F.stiefel[0]]]) { g.beginPath(); gu.forEach(q => g.lineTo(...q)); g.lineWidth = b; g.strokeStyle = fb; g.stroke(); } g.restore(); }
+    for (const [j, r, fr] of [[1, 8, F.rot], [3, 9, F.messing], [5, 8, F.blau], [9, 8, F.rot]]) { const q = gu[j], v = dreh(0, 14, clamp(nach.kugeln.w * f, -1.2, 1.2) * (1 + j * .06)); form(kreis(q[0] + v[0], q[1] + v[1], r), fr, 6, 1.6); }
+    if (gang === 2) { g.save(); g.translate(...gu[7]); g.rotate(atan2(gu[8][1] - gu[6][1], gu[8][0] - gu[6][0])); const q = new Path2D(); q.roundRect(-9, -9, 18, 18, 3); form(q, F.messing, 5); g.fillStyle = F.stiefel[1]; g.fillRect(-4.5, -4.5, 9, 9); g.restore(); }
+    form(flausch(bogen(W(-31, 65), W(2, 42), W(35, 64)), 11, 12), F.fell, 7);
+    if (y <= .35) arm(Af, af, 1, F);
+    if (obenArm) arm(An, an, 0, F);
+    kopf(W(3 * y, 73), l * .62 + k, y);
+    if (sternHand) { const v = glatt(.4, .56, pt / PHASEN[phase].d), e = An.M[16]; g.save(); g.translate(e[0] + e[2] * 14, e[1] + e[3] * 14 - 26); g.rotate(-p.r * f); g.scale(f * lerp(.4, 1, v), lerp(.4, 1, v)); if (gang === 2) { leuchte(0, 0, 60, .5, scheinWarm); teil('stern', 0, 0, 0, 1); } g.restore(); }
+    if (!obenArm) arm(An, an, 0, F); g.restore(); LK = lk;
+  }
+  gang = 2; g.restore();
+}
+/* ---------- Sparsame Effekte ---------- */
+const spur = []; let wolken = [];
+function woelkchen(x, y) { for (const [s, d] of [[-1, 1], [1, 1], [-1, .55], [1, .5]]) wolken.push({ x: x + s * 24, y: y - 4, vx: s * 150 * d, vy: -38 * (1.5 - d), t: 0, r: 7 + 4.5 * d }); }
+function zeichneWolken() { for (const w of wolken) { const t = w.t, r = w.r * (.5 + EASE.out(min(1, t * 2.4)) * .9) * (1 - glatt(.45, 1, t)); if (r < .6) continue; const P = new Path2D(); for (const [x, y, q] of [[-.8, .15, .62], [0, -.25, .85], [.85, .1, .66], [.1, .35, .7]]) { P.moveTo(w.x + x * r + q * r, w.y + y * r); P.arc(w.x + x * r, w.y + y * r, q * r, 0, TAU); } g.lineJoin = 'round'; g.lineWidth = 5; g.strokeStyle = TUSCHE; g.stroke(P); g.save(); g.clip(P); g.fillStyle = '#b9cdee'; g.fill(P); g.translate(LICHT[0] * r * .4, LICHT[1] * r * .4); g.fillStyle = '#f2f7ff'; g.fill(P); g.restore(); } }
+function tempolinien() {                 // drei geschwungene Striche entlang der echten Flugbahn
+  const n = spur.length; if (n < 5) return; const a = spur[0], m = spur[n >> 1], b = spur[n - 3], v = hypot(b.x - a.x, b.y - a.y) / max(.02, b.t - a.t); const al = glatt(420, 900, v); if (al <= 0) return; const dx = b.x - a.x, dy = b.y - a.y, l = hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l; g.globalAlpha = al;
+  for (const [o, k] of [[-46, .18], [2, 0], [44, .3]]) { const A = [lerp(a.x, m.x, k) + nx * o, lerp(a.y, m.y, k) + ny * o], C = [m.x * 2 - (a.x + b.x) / 2 + nx * o, m.y * 2 - (a.y + b.y) / 2 + ny * o], B = [lerp(m.x, b.x, .55) + nx * o * .9, lerp(m.y, b.y, .55) + ny * o * .9]; strich(g, ...A, ...C, ...B, 7.5); strich(g, ...A, ...C, ...B, 3.6, '#eaf2ff'); } g.globalAlpha = 1;
 }
 
 /* =====================================================================
@@ -802,38 +871,13 @@ function schlinge(x, y, rx, ry, dreh, n = 9) {
   for (let i = 0; i < n; i++) { const a = dreh + i / n * TAU, X = x + cos(a) * rx, Y = y + sin(a) * ry, r = i % 4 === 3; g.drawImage(r ? birneRot : birneGelb, X - 7, Y - 8, 14, 17.5); leuchte(X, Y, 38, .6, r ? scheinRot : scheinWarm); }
 }
 function zeichneLasso() {
-  if (!lasso.dran || phase < 0) return; const hd = pose.H[PHASEN[phase].n === 'schwung' ? 1 : 0], w = zurWelt(pose, [hd[0], hd[1] - 6]), z = ZUEGE[lasso.i];
+  if (!lasso.dran || phase < 0) return; const w = handWelt(PHASEN[phase].n === 'schwung' ? 1 : 0), z = ZUEGE[lasso.i];
   if (lasso.wirbel > .02 && !lasso.t) { const a = zeit * 15, gr = PHASEN[phase].n === 'wurf' ? glatt(0, .3, pt) : glatt(.52, .6, pt), X = w.x + 10 * cos(a), Y = w.y - 26 * gr; schlinge(X, Y, 88 * gr + 4, 20 * gr + 2, a); lichtseil(w.x, w.y, w.x, w.y - 8, X + 86 * gr * cos(a), Y + 19 * gr * sin(a)); lichtseil(w.x, w.y, w.x + pose.f * 34, w.y + 74, w.x + pose.f * 30, pose.y - 24); return; }
   const t = EASE.out(lasso.t), x = lerp(w.x, z.A.x, t), y = lerp(w.y, z.A.y, t) - 50 * sin(PI * lasso.t), schlaff = (1 - lasso.t) * 90 + (PHASEN[phase].n === 'schwung' ? 0 : 14);
   schlinge(x, y, lerp(50, 19, t), lerp(24, 9, t), zeit * 6 * (1 - lasso.t), 5); lichtseil(w.x, w.y, (w.x + x) / 2 + schlaff * .5, (w.y + y) / 2 + schlaff, x, y + 8);
 }
 function zeichneSchmuck(art, x, y, w, m) { teil(art, x, y, w, 1, 0, false, m); }
-function zeichneRudi() {
-  const p = pose, f = p.f, cl = cos(p.l), sl = sin(p.l), fxx = abs(fx) < .62 ? .62 * (fx < 0 ? -1 : 1) : fx;
-  g.save(); g.translate(p.x, p.y); g.rotate(p.r); g.scale(p.s, p.s); ROT = p.r;
-  const o = (x, y) => [x * fxx * cl - y * sl, x * fxx * sl + y * cl], sn = o(-13, -58), sf = o(21, -60), hn = [-9 * fxx, 2], hf = [13 * fxx, 1], hals = o(5, -74);
-  const an = ik(sn[0], sn[1], p.H[0][0], p.H[0][1], LAENGE.oa, LAENGE.ua, f * p.eb[0]), af = ik(sf[0], sf[1], p.H[1][0], p.H[1][1], LAENGE.oa, LAENGE.ua, f * p.eb[1]);
-  const bn = ik(hn[0], hn[1], p.H[2][0], p.H[2][1], LAENGE.os, LAENGE.us, -f), bf = ik(hf[0], hf[1], p.H[3][0], p.H[3][1], LAENGE.os, LAENGE.us, -f);
-  const arm = (k, s, offen, fern) => { for (const q of [1, 2]) { teil(offen ? 'hand' : 'faust', k.hx, k.hy, k.w2, f, q, fern); teil('oberarm', s[0], s[1], k.w1, f, q, fern); teil('unterarm', k.ex, k.ey, k.w2, f, q, fern); } };
-  const bein = (k, s, fern, i) => { teil('stiefel', k.hx, k.hy, f * p.fuss[i], f, 0, fern); for (const q of [1, 2]) { teil('oberschenkel', s[0], s[1], k.w1, f, q, fern); teil('unterschenkel', k.ex, k.ey, k.w2, f, q, fern); } };
-  bein(bf, hf, true, 1); arm(af, sf, p.off[1] > .5, true);
-  const sa = o(-8, 0); teil('sack', sa[0], sa[1], p.l + nach.sack.w, fxx); bein(bn, hn, false, 0);
-  // Mantelschöße: hinten frei, vorn auf den Schenkeln
-  teil('schossh', 0, 0, nach.schossh.w + p.l * .12, fxx); teil('schossv', 0, 0, clamp((bn.w1 + bf.w1) * .5, -1.1, 1.1) * .55 + nach.schossv.w * .5, fxx);
-  teil('rumpf', 0, 0, p.l, fxx); teil('guertel', 0, 0, p.l * .5, fxx);
-  // Kopf mit einzeln schwingendem Bart, Schnauzer, Filzmütze und Glocke
-  const kw = p.l * .6 + p.k, ck = cos(kw), sk = sin(kw), kp = (x, y) => [hals[0] + (x * fxx * ck - y * sk) * QK, hals[1] + (x * fxx * sk + y * ck) * QK], P = n => kp(DREH[n][0], DREH[n][1]);
-  teil('kopf', hals[0], hals[1], kw, fxx); let q = P('bart'); teil('bart', q[0], q[1], kw + nach.bart.w * .5, fxx); teil('miene_' + p.m, hals[0], hals[1], kw, fxx, 2); q = P('schnauz'); teil('schnauz', q[0], q[1], kw + nach.schnauz.w, fxx, 2);
-  q = P('hut'); const hw = kw + nach.hut.w; teil('hut', q[0], q[1], hw, fxx); const dx = (-40 - DREH.hut[0]) * fxx * QK, dy = (-214 - DREH.hut[1]) * QK; teil('glocke', q[0] + dx * cos(hw) - dy * sin(hw), q[1] + dx * sin(hw) + dy * cos(hw), kw + nach.glocke.w, 1, 0, false, 1.25);
-  if (sternHand) { const v = glatt(.42, .6, pt / PHASEN[phase].d); g.save(); g.translate(an.hx + 6 * v, an.hy - 24); g.rotate((1 - v) * 1.4); g.scale(lerp(.4, 1, v), lerp(.4, 1, v)); leuchte(0, 0, 60, .5, scheinWarm); teil('stern', 0, 0, 0, 1); g.restore(); }
-  arm(an, sn, p.off[0] > .5, false); ROT = 0; g.restore();
-}
 function leuchte(x, y, r, al, bild) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = al; g.drawImage(bild, x - r, y - r, r * 2, r * 2); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
-function tempolinien() {                 // Tuschestriche hinter dem Katapultflug
-  if (phase < 0 || PHASEN[phase].n !== 'katapult') return; const k = pt / PHASEN[phase].d, a = 1 - glatt(.35, .75, k); if (a <= 0) return; g.globalAlpha = a;
-  for (let i = 0; i < 9; i++) { const x = pose.x - 80 + i * 20 + 8 * sin(i * 7), y = pose.y + 110 + 40 * abs(sin(i * 3)), l = 150 + 120 * abs(cos(i * 5)); strich(g, x, y, x + 6, y + l / 2, x + 16, y + l, 7, TUSCHE); strich(g, x, y, x + 6, y + l / 2, x + 16, y + l, 3.4, '#eaf2ff'); } g.globalAlpha = 1;
-}
-
 let aufl = 1, CS = 1;                    // Auflösungsstufe, Pixel je Einheit auf der Leinwand
 function zeichne() {
   g = ctx; const z = cam.z, hw = VW / 2 / z, hh = VH / 2 / z, sr = abs(sin(cam.r)), ew = hw + hh * sr, eh = hh + hw * sr, L0 = cam.x - ew - 60, L1 = cam.x + ew + 60, O0 = cam.y - eh - 60, O1 = cam.y + eh + 60;
@@ -859,8 +903,8 @@ function zeichne() {
   for (const o of schmuck) { if (!o.da || o.y - 40 > O1 || o.y + 70 < O0) continue; const e = o.pop; zeichneSchmuck(o.art, o.x, o.y, o.w, o.gr * (e < 1 ? .6 + .4 * EASE.out(e) + .25 * sin(PI * e) : 1)); }
   if (sternDa) { const p = 1 + .05 * sin(zeit * 3); if (glanz > .02) { leuchte(0, -GIPFEL - 34, 250 * p, glanz * .8, scheinWarm); strahlen(glanz); } else leuchte(0, -GIPFEL - 34, 70, .5, scheinWarm); teil('stern', 0, -GIPFEL - 34, .04 * sin(zeit * 1.7), 1); }
   for (const o of schmuck) if (o.flug) { const t = o.flug.t, m = .6 + .4 * t + .5 * sin(PI * t); zeichneSchmuck(o.art, lerp(o.flug.x, o.x, t), lerp(o.flug.y, o.y, t) - 110 * sin(PI * t), t * TAU * (o.x > o.flug.x ? 1 : -1), o.gr * m); }
-  zeichneSchneewehe(O1); tempolinien(); if (!hinten) { if (phase >= 0 && PHASEN[phase].n === 'schwung') { zeichneLasso(); zeichneRudi(); } else { zeichneRudi(); zeichneLasso(); } }
-  zeichneBoden(L0, L1, O1, true);
+  zeichneSchneewehe(O1); tempolinien(); if (!hinten) { zeichneLasso(); zeichneRudi(); }
+  zeichneWolken(); zeichneBoden(L0, L1, O1, true);
   // Schneebrocken und Funken
   for (const t of teilchen) if (!t.a) { g.globalAlpha = min(1, t.l * 2); g.fillStyle = TUSCHE; g.beginPath(); g.arc(t.x + .4, t.y + .5, t.r + 1, 0, TAU); g.fill(); g.fillStyle = '#eaf2ff'; g.beginPath(); g.arc(t.x, t.y, t.r, 0, TAU); g.fill(); }
   g.globalCompositeOperation = 'lighter'; g.lineCap = 'round'; const fz = max(1, .55 / z); for (const t of teilchen) if (t.a) { g.globalAlpha = clamp(t.l / t.d * 1.6); g.strokeStyle = t.r > 2.6 ? '#fff3c4' : '#ffb84d'; g.lineWidth = t.r * fz; g.beginPath(); g.moveTo(t.x, t.y); g.lineTo(t.x - t.vx * .045 * fz, t.y - t.vy * .045 * fz); g.stroke(); } g.globalAlpha = 1; g.globalCompositeOperation = 'source-over';
@@ -951,8 +995,8 @@ async function baue() {                  // alles Statische vorrendern, in Häpp
   { const b = q * .6, [c, k] = voll(b); k.imageSmoothingQuality = 'high'; k.drawImage(klein, BAUM.x0, BAUM.y0, -BAUM.x0 * 2, BAUM.h); k.globalCompositeOperation = 'multiply'; k.fillStyle = '#9a5a22'; k.fillRect(BAUM.x0, BAUM.y0, 1200, BAUM.h); k.globalCompositeOperation = 'lighter';
     for (const r of kette) for (const p of r.B) { k.globalAlpha = .34; k.drawImage(p.rot ? scheinRot : scheinWarm, p.x - 105, p.y - 95, 210, 210); } k.globalAlpha = 1; k.drawImage(scheinWarm, -260, -GIPFEL - 290, 520, 520);
     k.globalCompositeOperation = 'destination-in'; k.drawImage(klein, BAUM.x0, BAUM.y0, -BAUM.x0 * 2, BAUM.h); leucht = c; } await pause();
-  // Figurenteile vorwärmen
-  for (const n in TEILE) { const fern = /arm|schenkel|faust|stiefel|hand/.test(n); backe(n, false, -1); for (let s = 0; s < STUFEN; s++) { backe(n, false, s); if (fern) backe(n, true, s); } await pause(); if (nr !== bauNr) return; }
+  // Schmuck vorwärmen
+  for (const n in TEILE) { backe(n, false, -1); for (let s = 0; s < STUFEN; s++) backe(n, false, s); await pause(); if (nr !== bauNr) return; }
   bereit = true; cv.classList.add('da');
 }
 function bild(t) {
@@ -960,17 +1004,16 @@ function bild(t) {
   let dt = (t - letzte) / 1000; letzte = t; if (dt <= 0) return;
   // Auflösung senken, falls das Gerät 60 Bilder nicht hält
   if (dt < .2) { langsam = langsam * .97 + (dt > .0215 ? 1 : 0) * .03; if (langsam > .6 && aufl > .75) { aufl -= .15; langsam = 0; messe(); } }
-  dt = min(dt, .05); const n = ceil(dt / .0175); for (let i = 0; i < n; i++) schritt(dt / n); zeichne();
+  dt = min(dt, .033); const n = ceil(dt / .0175); for (let i = 0; i < n; i++) schritt(dt / n); zeichne();
 }
-function ruhe() { berechnePose(temp); uebernehme(temp, pose); fx = pose.f; for (const n in nach) nach[n].w = nach[n].v = 0; }
 function zuruecksetzen() {
-  phase = -1; pt = 0; glanz = blitz = 0; sternDa = sternHand = karteOffen = false; misch = 1; teilchen = []; reste = []; Object.assign(lasso, { i: 0, t: 0, dran: false, wirbel: 0 });
+  phase = -1; pt = 0; glanz = blitz = 0; sternDa = sternHand = karteOffen = false; teilchen = []; wolken = []; reste = []; Object.assign(lasso, { i: 0, t: 0, dran: false, wirbel: 0 });
   for (const a of landeast) a.w = a.vw = 0; for (const o of schmuck) { o.da = false; o.flug = null; o.w = o.vw = o.pop = 0; } for (const r of kette) { r.an = false; for (const b of r.B) b.t = -1; }
   ruhe(); Object.assign(cam, ganzCam());
 }
 function insFinale() {                   // Endzustand ohne Animation herstellen
-  if (phase >= PHASEN.length - 1) return; lasso.dran = false; sternDa = true; glanz = 1; blitz = 0; teilchen = []; allesAn(); for (const o of schmuck) { o.w = o.vw = 0; o.pop = 1; } for (const r of kette) for (const b of r.B) b.t = zeit; for (const a of landeast) a.w = a.vw = 0;
-  wechsel(PHASEN.length - 1); misch = 1; ruhe();
+  if (phase >= PHASEN.length - 1) return; lasso.dran = false; sternDa = true; glanz = 1; blitz = 0; teilchen = []; wolken = []; allesAn(); for (const o of schmuck) { o.w = o.vw = 0; o.pop = 1; } for (const r of kette) for (const b of r.B) b.t = zeit; for (const a of landeast) a.w = a.vw = 0;
+  wechsel(PHASEN.length - 1); ruhe();
 }
 function standbild() { insFinale(); zeit += .5; pt = .4; ruhe(); Object.assign(cam, kameraZiel()); zeichne(); }
 
