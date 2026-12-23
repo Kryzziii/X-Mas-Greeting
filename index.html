@@ -11,7 +11,7 @@
 <!-- Es darf nur genau dieses Script und dieses Stylesheet laufen, nichts wird nachgeladen.
      Wer Script oder CSS ändert, muss die beiden sha256-Werte erneuern (die Browserkonsole nennt den neuen Wert).
      Texte im HTML lassen sich ohne Weiteres ändern. -->
-<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-dGIDN9yhRXtqwoScHhAXrSo04OpfvWeIVBUx5Hn+BAI='; style-src 'sha256-t5ocEDpKiVY8nwkg4uozmf4aaszlNoGsuoo50/j3TIM='; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'sha256-5aZuHC2dD6wSOyIaFL3UjqmEweKp3rWiCPj/RHr/v00='; style-src 'sha256-hnawA9KItHI5XUyt6wzUgIyI+z/+GBSL30RTf1gRIFE='; base-uri 'none'; form-action 'none'">
 <title>E Chrëschtgrouss fir dech</title>
 <style>
 :root{
@@ -26,8 +26,10 @@
 html,body{margin:0;height:100%;background-color:#080d26;color:var(--papier);font-family:var(--ui);overflow:hidden}
 canvas#buehne{position:fixed;inset:0;width:100%;height:100%;display:block;opacity:0;transition:opacity .6s}
 canvas#buehne.da{opacity:1}
-/* Schmaler Streifen am unteren Rand: Safari auf dem iPhone übernimmt seine Farbe für den unteren Balken */
-#unten{position:fixed;left:0;right:0;bottom:0;height:6px;z-index:4;background-color:#6885b8}
+/* Nur iPhone/iPad: Safari liest die Farbe dieses Streifens einmal beim Laden und färbt damit den unteren Balken.
+   Die Farbe darf sich danach nicht ändern, sonst passen Streifen und Balken nicht mehr zusammen. */
+#unten{display:none;position:fixed;left:0;right:0;bottom:0;height:6px;z-index:4;background-color:#6885b8}
+@supports (-webkit-touch-callout:none){#unten{display:block}}
 [hidden]{display:none!important}
 button{font:inherit}
 button{touch-action:manipulation;-webkit-tap-highlight-color:transparent;cursor:pointer}
@@ -887,19 +889,9 @@ function zeichneLasso() {
 }
 function zeichneSchmuck(art, x, y, w, m) { teil(art, x, y, w, 1, 0, false, m); }
 function leuchte(x, y, r, al, bild) { g.globalCompositeOperation = 'lighter'; g.globalAlpha = al; g.drawImage(bild, x - r, y - r, r * 2, r * 2); g.globalAlpha = 1; g.globalCompositeOperation = 'source-over'; }
-// Farbe des unteren Balkens folgt der Kamera: Schneeblau am Boden, Tannengrün unterwegs, Goldbraun am leuchtenden Baum
-const RANDFARBE = { schnee: [[0, [205, 217, 238]], [130, [159, 183, 224]], [210, [104, 133, 184]]], tanne: [43, 80, 70], leuchtend: [142, 114, 80] };
-let randZeit = -1, randAlt = [104, 133, 184];
-function faerbeRand(sofort) {
-  if (!sofort && abs(zeit - randZeit) < .1) return; randZeit = zeit;
-  const y = cam.y + VH / 2 / cam.z, S = RANDFARBE.schnee, mische3 = (a, b, t) => a.map((v, i) => lerp(v, b[i], t));
-  const schnee = y < 130 ? mische3(S[0][1], S[1][1], clamp(y / 130)) : mische3(S[1][1], S[2][1], clamp((y - 130) / 80)), c = mische3(mische3(RANDFARBE.tanne, RANDFARBE.leuchtend, clamp(glanz)), schnee, glatt(-130, 10, y)).map(Math.round);
-  if (!sofort && abs(c[0] - randAlt[0]) + abs(c[1] - randAlt[1]) + abs(c[2] - randAlt[2]) < 4) return; randAlt = c; $('unten').style.backgroundColor = `rgb(${c})`;
-}
-
 let aufl = 1, CS = 1;                    // Auflösungsstufe, Pixel je Einheit auf der Leinwand
 function zeichne() {
-  faerbeRand(ruhig); g = ctx; const z = cam.z, hw = VW / 2 / z, hh = VH / 2 / z, sr = abs(sin(cam.r)), ew = hw + hh * sr, eh = hh + hw * sr, L0 = cam.x - ew - 60, L1 = cam.x + ew + 60, O0 = cam.y - eh - 60, O1 = cam.y + eh + 60;
+  g = ctx; const z = cam.z, hw = VW / 2 / z, hh = VH / 2 / z, sr = abs(sin(cam.r)), ew = hw + hh * sr, eh = hh + hw * sr, L0 = cam.x - ew - 60, L1 = cam.x + ew + 60, O0 = cam.y - eh - 60, O1 = cam.y + eh + 60;
   g.setTransform(CS, 0, 0, CS, 0, 0); g.drawImage(himmel, 0, 0, VW, VH);
   const hoch = max(0, -(cam.y + hh) + 40), zs = 1 + (z - zZ()) * .1;
   g.drawImage(mondBild, VW * .2 - 130 - cam.x * .05, 236 - 130 + hoch * .02, 260, 260);
